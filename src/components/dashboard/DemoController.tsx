@@ -1,14 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Play, Square, RotateCcw, Gauge } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Play, Square, RotateCcw } from 'lucide-react';
 import { useStore } from '@/lib/store';
 
 const SPEED_OPTIONS = [
-  { label: 'Slow', value: 3000 },
-  { label: 'Medium', value: 2000 },
-  { label: 'Fast', value: 500 },
+  { label: '1x', value: 3000 },
+  { label: '2x', value: 2000 },
+  { label: '5x', value: 500 },
 ] as const;
 
 export function DemoController() {
@@ -20,79 +19,67 @@ export function DemoController() {
   const resetAll = useStore((s) => s.resetAll);
 
   return (
-    <div className="rounded-xl border border-zinc-800/60 bg-zinc-950/50 p-5 space-y-5">
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-zinc-200">Demo Simulation</h3>
-          {/* Status indicator */}
-          <div className="flex items-center gap-2">
+    <div className="data-panel overflow-hidden">
+      <div className="data-panel-header flex items-center justify-between gap-4 px-4 py-2.5">
+        {/* Left: Label + status */}
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-400">
+            SIMULATION
+          </span>
+          <div className="flex items-center gap-1.5">
             {demoRunning ? (
               <motion.div
-                className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1"
-                animate={{ opacity: [0.7, 1, 0.7] }}
+                className="flex items-center gap-1.5"
+                animate={{ opacity: [0.6, 1, 0.6] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
               >
-                <div className="size-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[11px] font-medium text-emerald-400">Running</span>
+                <div className="size-1.5 rounded-full bg-[#14f195] shadow-[0_0_6px_rgba(20,241,149,0.6)]" />
+                <span className="font-[var(--font-mono)] text-[10px] text-[#14f195]">RUNNING</span>
               </motion.div>
             ) : (
-              <div className="flex items-center gap-1.5 rounded-full bg-zinc-800/60 px-2.5 py-1">
-                <div className="size-1.5 rounded-full bg-zinc-500" />
-                <span className="text-[11px] font-medium text-zinc-500">Stopped</span>
+              <div className="flex items-center gap-1.5">
+                <div className="size-1.5 rounded-full bg-zinc-600" />
+                <span className="font-[var(--font-mono)] text-[10px] text-zinc-600">STANDBY</span>
               </div>
             )}
           </div>
         </div>
-        <p className="text-xs leading-relaxed text-zinc-500">
-          Simulate AI agents making x402 payment requests. Watch the policy engine approve or
-          block transactions in real-time.
-        </p>
-      </div>
 
-      {/* Start / Stop buttons */}
-      <div className="flex gap-2">
-        {!demoRunning ? (
-          <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              size="lg"
-              className="w-full bg-emerald-600 text-white hover:bg-emerald-500"
+        {/* Center: Play/Stop */}
+        <div className="flex items-center gap-2">
+          {!demoRunning ? (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="btn-neon-green flex items-center gap-1.5 rounded-lg px-4 py-1.5 font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-[#030712]"
               onClick={startDemo}
             >
-              <Play className="size-4" />
-              Start Demo
-            </Button>
-          </motion.div>
-        ) : (
-          <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button
-              variant="destructive"
-              size="lg"
-              className="w-full"
+              <Play className="size-3.5" />
+              START
+            </motion.button>
+          ) : (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="btn-neon-red flex items-center gap-1.5 rounded-lg px-4 py-1.5 font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-white"
               onClick={stopDemo}
             >
-              <Square className="size-4" />
-              Stop Demo
-            </Button>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Speed Control */}
-      <div className="space-y-2.5">
-        <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-          <Gauge className="size-3.5" />
-          <span className="font-medium">Speed</span>
+              <Square className="size-3" />
+              STOP
+            </motion.button>
+          )}
         </div>
-        <div className="flex gap-1.5">
+
+        {/* Right: Speed selector */}
+        <div className="flex items-center gap-1">
           {SPEED_OPTIONS.map((option) => (
             <button
               key={option.value}
               onClick={() => setDemoSpeed(option.value)}
-              className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`rounded px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-bold transition-all ${
                 demoSpeed === option.value
-                  ? 'bg-zinc-700 text-white shadow-sm'
-                  : 'bg-zinc-800/40 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-400'
+                  ? 'bg-[rgba(20,241,149,0.15)] text-[#14f195] shadow-[0_0_8px_rgba(20,241,149,0.2)]'
+                  : 'text-zinc-600 hover:text-zinc-400'
               }`}
             >
               {option.label}
@@ -101,16 +88,19 @@ export function DemoController() {
         </div>
       </div>
 
-      {/* Reset */}
-      <Button
-        variant="secondary"
-        size="sm"
-        className="w-full bg-zinc-800/60 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300"
-        onClick={resetAll}
-      >
-        <RotateCcw className="size-3.5" />
-        Reset All
-      </Button>
+      {/* Bottom bar */}
+      <div className="flex items-center justify-between px-4 py-1.5">
+        <p className="text-[10px] text-zinc-600">
+          Simulate AI agent x402 payment requests in real-time.
+        </p>
+        <button
+          onClick={resetAll}
+          className="flex items-center gap-1 font-[var(--font-mono)] text-[10px] text-zinc-600 transition-colors hover:text-zinc-400"
+        >
+          <RotateCcw className="size-2.5" />
+          Reset
+        </button>
+      </div>
     </div>
   );
 }

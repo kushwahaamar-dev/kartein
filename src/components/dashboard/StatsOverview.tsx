@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { motion, useSpring, useTransform } from 'framer-motion';
 import { Shield, ShieldAlert, Activity, TrendingUp } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { useStore } from '@/lib/store';
 
+/* ── Animated number with spring physics ── */
 function AnimatedNumber({ value, decimals = 0 }: { value: number; decimals?: number }) {
-  const spring = useSpring(0, { stiffness: 100, damping: 20 });
+  const spring = useSpring(0, { stiffness: 80, damping: 18, mass: 0.8 });
   const display = useTransform(spring, (v) =>
     decimals > 0 ? v.toFixed(decimals) : Math.round(v).toLocaleString()
   );
@@ -19,49 +19,76 @@ function AnimatedNumber({ value, decimals = 0 }: { value: number; decimals?: num
   return <motion.span>{display}</motion.span>;
 }
 
-function CircularProgress({ value, max, size = 48, strokeWidth = 4 }: {
+/* ── SVG circular progress ring ── */
+function ProgressRing({
+  value,
+  max,
+  size = 56,
+  strokeWidth = 4,
+}: {
   value: number;
   max: number;
   size?: number;
   strokeWidth?: number;
 }) {
-  const percentage = max > 0 ? Math.min((value / max) * 100, 100) : 0;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (percentage / 100) * circumference;
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
+  const r = (size - strokeWidth) / 2;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
 
   return (
     <svg width={size} height={size} className="shrink-0 -rotate-90">
+      {/* track */}
       <circle
         cx={size / 2}
         cy={size / 2}
-        r={radius}
+        r={r}
         fill="none"
-        stroke="currentColor"
+        stroke="rgba(20,241,149,0.08)"
         strokeWidth={strokeWidth}
-        className="text-zinc-800"
       />
+      {/* fill */}
       <motion.circle
         cx={size / 2}
         cy={size / 2}
-        r={radius}
+        r={r}
         fill="none"
-        stroke="currentColor"
+        stroke="#14f195"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
-        strokeDasharray={circumference}
-        initial={{ strokeDashoffset: circumference }}
+        strokeDasharray={circ}
+        initial={{ strokeDashoffset: circ }}
         animate={{ strokeDashoffset: offset }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
-        className={
-          percentage > 80
-            ? 'text-red-500'
-            : percentage > 50
-              ? 'text-yellow-500'
-              : 'text-emerald-400'
-        }
+        transition={{ duration: 1, ease: 'easeOut' }}
+        style={{ filter: 'drop-shadow(0 0 6px rgba(20,241,149,0.5))' }}
       />
     </svg>
+  );
+}
+
+/* ── Corner accents (HUD targeting reticle) ── */
+function CornerAccents() {
+  const size = 10;
+  const stroke = 'rgba(20,241,149,0.35)';
+  return (
+    <>
+      {/* top-left */}
+      <svg className="absolute top-0 left-0" width={size} height={size}>
+        <path d={`M0 ${size} L0 0 L${size} 0`} stroke={stroke} strokeWidth="1.5" fill="none" />
+      </svg>
+      {/* top-right */}
+      <svg className="absolute top-0 right-0" width={size} height={size}>
+        <path d={`M0 0 L${size} 0 L${size} ${size}`} stroke={stroke} strokeWidth="1.5" fill="none" />
+      </svg>
+      {/* bottom-left */}
+      <svg className="absolute bottom-0 left-0" width={size} height={size}>
+        <path d={`M0 0 L0 ${size} L${size} ${size}`} stroke={stroke} strokeWidth="1.5" fill="none" />
+      </svg>
+      {/* bottom-right */}
+      <svg className="absolute bottom-0 right-0" width={size} height={size}>
+        <path d={`M${size} 0 L${size} ${size} L0 ${size}`} stroke={stroke} strokeWidth="1.5" fill="none" />
+      </svg>
+    </>
   );
 }
 
@@ -76,110 +103,115 @@ export function StatsOverview() {
   }, [agents, transactions, getStats]);
 
   const approvalColor =
-    stats.approvalRate > 90
-      ? 'text-emerald-400'
-      : stats.approvalRate > 70
-        ? 'text-yellow-400'
-        : 'text-red-400';
+    stats.approvalRate > 80
+      ? 'text-[#14f195]'
+      : stats.approvalRate > 60
+        ? 'text-[#ffb800]'
+        : 'text-[#ff3366]';
+
+  const approvalGlow =
+    stats.approvalRate > 80
+      ? 'neon-text'
+      : stats.approvalRate > 60
+        ? ''
+        : 'neon-text-red';
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {/* Budget Card */}
-      <Card className="border-0 bg-zinc-900/80 ring-zinc-800/60">
-        <CardContent className="flex items-center gap-4">
-          <CircularProgress value={stats.totalSpent} max={stats.totalDeposited} size={52} strokeWidth={5} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wide text-zinc-400 uppercase">
-              Budget Used
-            </p>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-semibold text-white tabular-nums">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* VAULT BALANCE */}
+      <div className="data-panel glow-card relative p-4">
+        <CornerAccents />
+        <p className="mb-2 text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-500">
+          VAULT BALANCE
+        </p>
+        <div className="flex items-center gap-3">
+          <ProgressRing value={stats.totalSpent} max={stats.totalDeposited} />
+          <div>
+            <div className="flex items-baseline gap-1">
+              <span className="font-[var(--font-mono)] text-xl font-bold text-[#14f195] neon-text">
                 $<AnimatedNumber value={stats.totalSpent} />
               </span>
-              <span className="text-xs text-zinc-500">
-                / ${stats.totalDeposited.toLocaleString()}
-              </span>
             </div>
+            <span className="font-[var(--font-mono)] text-[11px] text-zinc-500">
+              / ${stats.totalDeposited.toLocaleString()} USDC
+            </span>
           </div>
-          <Shield className="size-5 text-emerald-500/60" />
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Agents Card */}
-      <Card className="border-0 bg-zinc-900/80 ring-zinc-800/60">
-        <CardContent className="flex items-center gap-4">
-          <div className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-zinc-800/60">
-            <ShieldAlert className={`size-6 ${stats.frozenAgents > 0 ? 'text-red-400' : 'text-emerald-400'}`} />
+      {/* AGENTS */}
+      <div className="data-panel glow-card relative p-4">
+        <CornerAccents />
+        <p className="mb-2 text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-500">
+          AGENTS
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[rgba(20,241,149,0.15)] bg-[rgba(20,241,149,0.05)]">
+            <Shield className="size-6 text-[#14f195]" style={{ filter: 'drop-shadow(0 0 8px rgba(20,241,149,0.4))' }} />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wide text-zinc-400 uppercase">
-              Agents
-            </p>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-xl font-semibold text-emerald-400 tabular-nums">
+          <div className="flex items-baseline gap-3">
+            <div className="flex items-baseline gap-1">
+              <span className="font-[var(--font-mono)] text-2xl font-bold text-[#14f195] neon-text">
                 <AnimatedNumber value={stats.activeAgents} />
               </span>
-              <span className="text-xs text-zinc-500">active</span>
-              {stats.frozenAgents > 0 && (
-                <>
-                  <span className="text-xl font-semibold text-red-400 tabular-nums">
-                    <AnimatedNumber value={stats.frozenAgents} />
-                  </span>
-                  <span className="text-xs text-zinc-500">frozen</span>
-                </>
-              )}
+              <span className="text-[10px] uppercase text-zinc-500">active</span>
             </div>
+            {stats.frozenAgents > 0 && (
+              <div className="flex items-baseline gap-1">
+                <span className="font-[var(--font-mono)] text-2xl font-bold text-[#ff3366] neon-text-red">
+                  <AnimatedNumber value={stats.frozenAgents} />
+                </span>
+                <span className="text-[10px] uppercase text-zinc-500">frozen</span>
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Transactions Today Card */}
-      <Card className="border-0 bg-zinc-900/80 ring-zinc-800/60">
-        <CardContent className="flex items-center gap-4">
-          <div className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-zinc-800/60">
-            <Activity className="size-6 text-blue-400" />
+      {/* TX TODAY */}
+      <div className="data-panel glow-card relative p-4">
+        <CornerAccents />
+        <p className="mb-2 text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-500">
+          TX TODAY
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[rgba(0,212,255,0.15)] bg-[rgba(0,212,255,0.05)]">
+            <Activity className="size-6 text-[#00d4ff]" style={{ filter: 'drop-shadow(0 0 8px rgba(0,212,255,0.4))' }} />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wide text-zinc-400 uppercase">
-              Transactions
-            </p>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-xl font-semibold text-white tabular-nums">
-                <AnimatedNumber value={stats.transactionsToday} />
-              </span>
-              <span className="text-xs text-zinc-500">today</span>
-              {stats.blockedToday > 0 && (
-                <>
-                  <span className="text-sm font-medium text-red-400 tabular-nums">
-                    <AnimatedNumber value={stats.blockedToday} />
-                  </span>
-                  <span className="text-xs text-red-400/60">blocked</span>
-                </>
-              )}
-            </div>
+          <div>
+            <span className="font-[var(--font-mono)] text-2xl font-bold text-white">
+              <AnimatedNumber value={stats.transactionsToday} />
+            </span>
+            {stats.blockedToday > 0 && (
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="font-[var(--font-mono)] text-sm font-bold text-[#ff3366]">
+                  <AnimatedNumber value={stats.blockedToday} />
+                </span>
+                <span className="text-[10px] uppercase text-[#ff3366]/60">blocked</span>
+              </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Approval Rate Card */}
-      <Card className="border-0 bg-zinc-900/80 ring-zinc-800/60">
-        <CardContent className="flex items-center gap-4">
-          <div className="flex size-[52px] shrink-0 items-center justify-center rounded-full bg-zinc-800/60">
+      {/* APPROVAL RATE */}
+      <div className="data-panel glow-card relative p-4">
+        <CornerAccents />
+        <p className="mb-2 text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-500">
+          APPROVAL
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[rgba(20,241,149,0.15)] bg-[rgba(20,241,149,0.05)]">
             <TrendingUp className={`size-6 ${approvalColor}`} />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wide text-zinc-400 uppercase">
-              Approval Rate
-            </p>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className={`text-2xl font-bold tabular-nums ${approvalColor}`}>
-                <AnimatedNumber value={stats.approvalRate} decimals={1} />
-              </span>
-              <span className={`text-sm ${approvalColor}`}>%</span>
-            </div>
+          <div className="flex items-baseline gap-1">
+            <span className={`font-[var(--font-mono)] text-3xl font-bold ${approvalColor} ${approvalGlow}`}>
+              <AnimatedNumber value={stats.approvalRate} decimals={1} />
+            </span>
+            <span className={`font-[var(--font-mono)] text-sm ${approvalColor}`}>%</span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

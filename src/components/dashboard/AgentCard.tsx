@@ -6,15 +6,12 @@ import {
   ShieldOff,
   RotateCcw,
   Wallet,
-  Ban,
-  CheckCircle2,
-  Lock,
+  ShieldCheck,
+  ShieldX,
   List,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { useStore } from '@/lib/store';
 import type { Agent } from '@/lib/types';
 
@@ -23,33 +20,99 @@ function truncateAddress(address: string): string {
   return `${address.slice(0, 6)}...${address.slice(-4)}`;
 }
 
-function getBudgetColor(percentage: number): string {
-  if (percentage >= 90) return 'text-red-400';
-  if (percentage >= 70) return 'text-yellow-400';
-  return 'text-emerald-400';
-}
+/* ── Sci-fi progress bar (angular ends, glow) ── */
+function SciFiBar({
+  value,
+  max,
+  label,
+  colorMode,
+}: {
+  value: number;
+  max: number;
+  label: string;
+  colorMode: 'green' | 'dynamic';
+}) {
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
 
-function getProgressIndicatorStyle(percentage: number): string {
-  if (percentage >= 90) return '[&_[data-slot=progress-indicator]]:bg-red-500';
-  if (percentage >= 70) return '[&_[data-slot=progress-indicator]]:bg-yellow-500';
-  return '[&_[data-slot=progress-indicator]]:bg-emerald-500';
+  let barColor = '#14f195';
+  let glowColor = 'rgba(20,241,149,0.4)';
+  if (colorMode === 'dynamic') {
+    if (pct >= 80) {
+      barColor = '#ff3366';
+      glowColor = 'rgba(255,51,102,0.4)';
+    } else if (pct >= 50) {
+      barColor = '#ffb800';
+      glowColor = 'rgba(255,184,0,0.4)';
+    }
+  }
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[10px]">
+        <span className="font-[var(--font-display)] uppercase tracking-[0.15em] text-zinc-500">
+          {label}
+        </span>
+        <span className="font-[var(--font-mono)] text-zinc-400">
+          ${value.toFixed(2)}{' '}
+          <span className="text-zinc-600">/ ${max}</span>
+        </span>
+      </div>
+      <svg width="100%" height="8" className="overflow-visible">
+        {/* Track */}
+        <rect
+          x="0"
+          y="1"
+          width="100%"
+          height="6"
+          rx="1"
+          fill="rgba(20,241,149,0.06)"
+        />
+        {/* Angular clip for fill */}
+        <defs>
+          <clipPath id={`clip-${label}-${max}`}>
+            <polygon points="2,0 100%,0 calc(100% - 2),8 0,8" />
+          </clipPath>
+        </defs>
+        {/* Fill */}
+        <motion.rect
+          x="0"
+          y="0"
+          height="8"
+          rx="1"
+          fill={barColor}
+          initial={{ width: '0%' }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          style={{ filter: `drop-shadow(0 0 4px ${glowColor})` }}
+        />
+        {/* Percentage label */}
+        <text
+          x="50%"
+          y="6.5"
+          textAnchor="middle"
+          fontSize="5"
+          fill="rgba(255,255,255,0.5)"
+          fontFamily="var(--font-mono)"
+        >
+          {pct.toFixed(0)}%
+        </text>
+      </svg>
+    </div>
+  );
 }
 
 const statusConfig = {
   active: {
-    label: 'Active',
-    className: 'bg-emerald-500/15 text-emerald-400',
-    icon: CheckCircle2,
+    label: 'ACTIVE',
+    badgeClass: 'bg-[rgba(20,241,149,0.12)] text-[#14f195] border-0',
   },
   frozen: {
-    label: 'Frozen',
-    className: 'bg-red-500/15 text-red-400',
-    icon: Lock,
+    label: 'FROZEN',
+    badgeClass: 'bg-[rgba(255,51,102,0.12)] text-[#ff3366] border-0',
   },
   paused: {
-    label: 'Paused',
-    className: 'bg-yellow-500/15 text-yellow-400',
-    icon: Ban,
+    label: 'PAUSED',
+    badgeClass: 'bg-[rgba(255,184,0,0.12)] text-[#ffb800] border-0',
   },
 } as const;
 
@@ -64,8 +127,8 @@ export function AgentCard({ agent }: AgentCardProps) {
 
   const isFrozen = agent.status === 'frozen';
   const budgetPercentage = agent.budget > 0 ? (agent.spent / agent.budget) * 100 : 0;
-  const dailyPercentage = agent.policy.dailyCap > 0 ? (agent.dailySpent / agent.policy.dailyCap) * 100 : 0;
-  const StatusIcon = statusConfig[agent.status].icon;
+  const dailyPercentage =
+    agent.policy.dailyCap > 0 ? (agent.dailySpent / agent.policy.dailyCap) * 100 : 0;
 
   return (
     <motion.div
@@ -74,147 +137,148 @@ export function AgentCard({ agent }: AgentCardProps) {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3 }}
     >
-      <Card
-        className={`border-0 bg-zinc-900/80 ring-zinc-800/60 transition-all duration-300 ${
-          isFrozen ? 'ring-2 ring-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.1)]' : ''
+      <div
+        className={`data-panel glow-card relative overflow-hidden transition-all duration-300 ${
+          isFrozen ? 'frozen-card' : ''
         }`}
       >
-        {/* Frozen overlay effect */}
+        {/* Frozen overlay */}
         {isFrozen && (
-          <div className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-red-500/[0.03]" />
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[rgba(3,7,18,0.6)]">
+            <span className="font-[var(--font-display)] text-lg uppercase tracking-[0.3em] text-[#ff3366] neon-text-red">
+              FROZEN
+            </span>
+          </div>
         )}
 
-        <CardHeader>
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2">
-              <StatusIcon className={`size-4 ${statusConfig[agent.status].className.split(' ')[1]}`} />
-              <CardTitle className="text-base text-zinc-100">{agent.name}</CardTitle>
-            </div>
-            <Badge className={`text-[10px] ${statusConfig[agent.status].className}`}>
+        <div className={isFrozen ? 'opacity-40' : ''}>
+          {/* Header */}
+          <div className="data-panel-header flex items-center justify-between px-4 py-2.5">
+            <span className="text-sm font-semibold text-zinc-100">{agent.name}</span>
+            <Badge
+              className={`rounded px-1.5 py-0 text-[9px] font-[var(--font-mono)] font-bold tracking-wider ${statusConfig[agent.status].badgeClass}`}
+            >
               {statusConfig[agent.status].label}
             </Badge>
           </div>
-          <CardDescription className="text-xs text-zinc-500">
-            {agent.description}
-          </CardDescription>
-        </CardHeader>
 
-        <CardContent className="space-y-4">
-          {/* Wallet Address */}
-          <div className="flex items-center gap-2 text-xs">
-            <Wallet className="size-3.5 text-zinc-500" />
-            <span className="font-mono text-zinc-400">{truncateAddress(agent.walletAddress)}</span>
-          </div>
-
-          {/* Budget Progress */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400">Total Budget</span>
-              <span className={`tabular-nums font-medium ${getBudgetColor(budgetPercentage)}`}>
-                ${agent.spent.toFixed(2)} / ${agent.budget.toLocaleString()}
+          <div className="space-y-3 p-4">
+            {/* Wallet */}
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <Wallet className="size-3 text-zinc-600" />
+              <span className="font-[var(--font-mono)] text-zinc-500">
+                {truncateAddress(agent.walletAddress)}
               </span>
             </div>
-            <Progress
-              value={Math.min(budgetPercentage, 100)}
-              className={`h-1.5 [&_[data-slot=progress-track]]:bg-zinc-800 ${getProgressIndicatorStyle(budgetPercentage)}`}
+
+            {/* Budget bar */}
+            <SciFiBar
+              value={agent.spent}
+              max={agent.budget}
+              label="BUDGET"
+              colorMode="green"
             />
-          </div>
 
-          {/* Daily Spending */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400">Daily Spending</span>
-              <span className={`tabular-nums font-medium ${getBudgetColor(dailyPercentage)}`}>
-                ${agent.dailySpent.toFixed(2)} / ${agent.policy.dailyCap.toLocaleString()}
-              </span>
-            </div>
-            <Progress
-              value={Math.min(dailyPercentage, 100)}
-              className={`h-1.5 [&_[data-slot=progress-track]]:bg-zinc-800 ${getProgressIndicatorStyle(dailyPercentage)}`}
+            {/* Daily bar */}
+            <SciFiBar
+              value={agent.dailySpent}
+              max={agent.policy.dailyCap}
+              label="DAILY"
+              colorMode="dynamic"
             />
-          </div>
 
-          {/* Transaction Stats */}
-          <div className="flex items-center gap-4 text-xs">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="size-3.5 text-emerald-400/60" />
-              <span className="tabular-nums text-zinc-300">{agent.transactionCount - agent.blockedCount}</span>
-              <span className="text-zinc-500">approved</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Ban className="size-3.5 text-red-400/60" />
-              <span className="tabular-nums text-zinc-300">{agent.blockedCount}</span>
-              <span className="text-zinc-500">blocked</span>
-            </div>
-          </div>
-
-          {/* Policy Summary */}
-          <div className="rounded-lg bg-zinc-800/40 p-3 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-              <Shield className="size-3" />
-              Policy Rules
-            </div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <div className="flex justify-between">
-                <span className="text-zinc-500">Max/tx</span>
-                <span className="tabular-nums text-zinc-300">${agent.policy.maxPerTransaction}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-500">Daily cap</span>
-                <span className="tabular-nums text-zinc-300">${agent.policy.dailyCap}</span>
-              </div>
-              <div className="flex items-center justify-between col-span-2">
-                <div className="flex items-center gap-1">
-                  <List className="size-3 text-zinc-500" />
-                  <span className="text-zinc-500">Whitelist</span>
-                </div>
-                <span className="tabular-nums text-zinc-300">
-                  {agent.policy.whitelistedRecipients.length > 0
-                    ? `${agent.policy.whitelistedRecipients.length} addresses`
-                    : 'Any recipient'}
+            {/* Stats row */}
+            <div className="flex items-center gap-4 text-[11px]">
+              <div className="flex items-center gap-1">
+                <ShieldCheck className="size-3 text-[#14f195]/60" />
+                <span className="font-[var(--font-mono)] text-zinc-300">
+                  {agent.transactionCount - agent.blockedCount}
                 </span>
+                <span className="text-zinc-600">ok</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <ShieldX className="size-3 text-[#ff3366]/60" />
+                <span className="font-[var(--font-mono)] text-zinc-300">
+                  {agent.blockedCount}
+                </span>
+                <span className="text-zinc-600">blocked</span>
               </div>
             </div>
-          </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2 pt-1">
-            {isFrozen ? (
-              <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 hover:text-blue-300"
-                  onClick={() => unfreezeAgent(agent.id)}
-                >
-                  <ShieldOff className="size-3.5" />
-                  Unfreeze Agent
-                </Button>
-              </motion.div>
-            ) : (
-              <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="w-full"
-                  onClick={() => freezeAgent(agent.id)}
-                >
-                  <Shield className="size-3.5" />
-                  Freeze Agent
-                </Button>
-              </motion.div>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              className="bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-300"
-              onClick={() => resetAgent(agent.id)}
-            >
-              <RotateCcw className="size-3.5" />
-            </Button>
+            {/* Policy summary */}
+            <div className="rounded-lg border border-[rgba(20,241,149,0.06)] bg-[rgba(20,241,149,0.02)] p-2.5">
+              <div className="mb-1.5 flex items-center gap-1 text-[9px] font-[var(--font-display)] uppercase tracking-[0.15em] text-zinc-500">
+                <Shield className="size-2.5" />
+                POLICY
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-[10px]">
+                <div>
+                  <div className="text-zinc-600">Max/tx</div>
+                  <div className="font-[var(--font-mono)] text-zinc-300">
+                    ${agent.policy.maxPerTransaction}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-zinc-600">Daily</div>
+                  <div className="font-[var(--font-mono)] text-zinc-300">
+                    ${agent.policy.dailyCap}
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-0.5 text-zinc-600">
+                    <List className="size-2.5" />
+                    WL
+                  </div>
+                  <div className="font-[var(--font-mono)] text-zinc-300">
+                    {agent.policy.whitelistedRecipients.length > 0
+                      ? agent.policy.whitelistedRecipients.length
+                      : 'Any'}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex items-center gap-2 pt-1">
+              {isFrozen ? (
+                <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <Button
+                    size="sm"
+                    className="w-full border-0 bg-[rgba(0,212,255,0.15)] font-[var(--font-mono)] text-[11px] uppercase tracking-wider text-[#00d4ff] hover:bg-[rgba(0,212,255,0.25)]"
+                    onClick={() => unfreezeAgent(agent.id)}
+                  >
+                    <ShieldOff className="size-3.5" />
+                    UNFREEZE
+                  </Button>
+                </motion.div>
+              ) : (
+                <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                  <button
+                    className="btn-neon-red w-full rounded-lg px-4 py-2 font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-white"
+                    onClick={() => freezeAgent(agent.id)}
+                    style={{
+                      animation: 'freeze-pulse 3s ease-in-out infinite',
+                    }}
+                  >
+                    <span className="flex items-center justify-center gap-1.5">
+                      <Shield className="size-3.5" />
+                      FREEZE
+                    </span>
+                  </button>
+                </motion.div>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-zinc-600 hover:text-zinc-400 hover:bg-transparent"
+                onClick={() => resetAgent(agent.id)}
+              >
+                <RotateCcw className="size-3.5" />
+              </Button>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </motion.div>
   );
 }
