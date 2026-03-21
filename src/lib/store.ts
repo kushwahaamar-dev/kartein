@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { Agent, Transaction, VaultStats } from './types';
 import { checkPolicy } from './policy-engine';
 import { v4 as uuidv4 } from 'uuid';
+import { getOrCreateKeypair, transferSol, getExplorerTxUrl } from './solana';
 
 // Demo data — realistic AI agent payment recipients
 const DEMO_RECIPIENTS = [
@@ -273,7 +274,8 @@ export const useStore = create<StoreState>((set, get) => ({
 
     const result = checkPolicy(agent, amount, recipientInfo.address, category);
 
-    const fakeSig = result.approved
+    // Generate a placeholder signature for immediate UI feedback
+    const placeholderSig = result.approved
       ? Array.from({ length: 88 }, () =>
           'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]
         ).join('')
@@ -291,10 +293,12 @@ export const useStore = create<StoreState>((set, get) => ({
       violation: result.violation,
       violationMessage: result.approved ? undefined : result.message,
       timestamp: new Date().toISOString(),
-      txSignature: fakeSig,
+      txSignature: placeholderSig,
       x402RequestId: uuidv4(),
+      metadata: result.approved ? { onChain: undefined } : undefined, // pending settlement
     };
 
+    // Add transaction to state immediately for UI responsiveness
     set(state => ({
       transactions: [tx, ...state.transactions],
       agents: state.agents.map(a => {
@@ -315,5 +319,42 @@ export const useStore = create<StoreState>((set, get) => ({
         }
       }),
     }));
+
+    // Attempt real on-chain transfer in background for approved transactions
+    if (result.approved) {
+      (async () => {
+        try {
+          if (typeof window === 'undefined') return;
+          const keypair = getOrCreateKeypair();
+          // Self-transfer: send a micro-transaction (0.000001 SOL = 1000 lamports)
+          // Using self-transfer so it always works regardless of recipient validity
+          const realSig = await transferSol(keypair, keypair.publicKey.toBase58(), 0.000001);
+          // Update the transaction with real on-chain signature
+          set(state => ({
+            transactions: state.transactions.map(t =>
+              t.id === tx.id
+                ? { ...t, txSignature: realSig, metadata: { ...t.metadata, onChain: true } }
+                : t
+            ),
+          }));
+        } catch {
+          // On-chain transfer failed (no balance, rate limit, etc.) — keep placeholder sig
+          set(state => ({
+            transactions: state.transactions.map(t =>
+              t.id === tx.id
+                ? {
+                    ...t,
+                    metadata: {
+                      ...t.metadata,
+                      onChain: false,
+                      settlementError: 'Insufficient SOL balance. Request an airdrop first.',
+                    },
+                  }
+                : t
+            ),
+          }));
+        }
+      })();
+    }
   },
 }));

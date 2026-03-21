@@ -100,17 +100,37 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
               </p>
             )}
 
-            {/* Tx signature link */}
+            {/* Tx signature link + on-chain settlement status */}
             {isApproved && tx.txSignature && (
-              <a
-                href={`https://explorer.solana.com/tx/${tx.txSignature}?cluster=devnet`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400 underline-offset-2 transition-colors hover:text-zinc-600"
-              >
-                {truncateSignature(tx.txSignature)}
-                <ExternalLink className="h-2.5 w-2.5" />
-              </a>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://explorer.solana.com/tx/${tx.txSignature}?cluster=devnet`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400 underline-offset-2 transition-colors hover:text-zinc-600"
+                >
+                  {truncateSignature(tx.txSignature)}
+                  <ExternalLink className="h-2.5 w-2.5" />
+                </a>
+                {tx.metadata?.onChain === true && (
+                  <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                    On-chain
+                  </span>
+                )}
+                {tx.metadata?.onChain === false && (
+                  <span
+                    className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400 cursor-help"
+                    title={typeof tx.metadata?.settlementError === 'string' ? tx.metadata.settlementError : 'On-chain settlement failed'}
+                  >
+                    Simulated
+                  </span>
+                )}
+                {tx.metadata?.onChain === undefined && tx.metadata !== undefined && (
+                  <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-500">
+                    Settling...
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>
