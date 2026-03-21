@@ -5,8 +5,10 @@ export async function GET() {
     status: 'healthy',
     service: 'Kartein Policy Engine',
     version: '1.0.0',
-    network: 'solana-devnet',
-    protocol: 'x402',
+    chains: {
+      solana: { network: 'devnet', protocol: 'x402' },
+      base: { network: 'mainnet', protocol: 'x402', provider: 'Locus' },
+    },
     timestamp: new Date().toISOString(),
   });
 }

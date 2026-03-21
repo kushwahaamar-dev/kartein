@@ -104,7 +104,7 @@ export default function LandingPage() {
             variants={fadeUp}
             className="font-[family-name:var(--font-mono)] text-xs tracking-widest text-zinc-400"
           >
-            Built on Solana&ensp;&middot;&ensp;x402 Protocol
+            Built for Synthesis&ensp;&middot;&ensp;Ethereum&ensp;&middot;&ensp;Base&ensp;&middot;&ensp;Solana
           </motion.p>
 
           {/* Headline */}
@@ -165,11 +165,11 @@ export default function LandingPage() {
           >
             <span>8 policy checks</span>
             <span>&middot;</span>
-            <span>Real-time monitoring</span>
+            <span>Multi-chain</span>
             <span>&middot;</span>
-            <span>On-chain settlement</span>
+            <span>Locus x402</span>
             <span>&middot;</span>
-            <span>Solana devnet</span>
+            <span>Base + Solana</span>
           </motion.div>
         </div>
       </section>
@@ -318,7 +318,7 @@ export default function LandingPage() {
                 Agents that pay
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-                AI agents make autonomous payments via x402. Kartein validates every transaction against programmable policies before it hits the chain.
+                AI agents make autonomous payments via x402 on Base and Solana. Kartein validates every transaction against programmable policies before settlement via Locus.
               </p>
             </div>
 
@@ -419,7 +419,7 @@ export default function LandingPage() {
             Agents that pay. Under your control.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-zinc-500">
-            Deploy AI agents with programmable spending boundaries. No wallet required to try the demo.
+            Deploy AI agents with programmable spending boundaries. Multi-chain policy engine. Solana devnet + Base mainnet via Locus.
           </p>
           <div className="mt-8">
             <Link href="/dashboard">
@@ -487,7 +487,7 @@ export default function LandingPage() {
 
           {/* Copyright */}
           <p className="text-[13px] text-zinc-400">
-            Sol Hack3rs 2026
+            Synthesis 2026
           </p>
         </div>
       </footer>

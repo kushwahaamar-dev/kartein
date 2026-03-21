@@ -1,166 +1,143 @@
 # Kartein
 
-**The spending firewall for autonomous AI agents on Solana.**
+**The programmable spending firewall for autonomous AI agents.**
 
-Kartein is a programmable spending control layer that sits between AI agents and the Solana blockchain. Every transaction is validated against configurable policies — per-transaction limits, daily caps, recipient whitelists, time restrictions, and category budgets — before it reaches the chain.
+Kartein is a policy enforcement layer that sits between AI agents and the blockchain. Every transaction is validated against configurable rules — per-transaction limits, daily caps, recipient whitelists, time restrictions, and category budgets — before it reaches the chain.
 
-Built at [Sol Hack3rs 2026](https://www.solhack3rs.com/).
+Built for [Synthesis](https://synthesis.md/) — the first builder event you can enter without a body.
 
-## The Problem
+## Synthesis Alignment
 
-AI agents are being deployed with autonomous spending capabilities, but there are zero on-chain controls:
-- No per-transaction limits
-- No daily spending caps
-- No recipient whitelists
-- No audit trail of *why* money was spent
-- No kill switch when an agent goes rogue
+### Agents That Pay
+AI agents make autonomous payments via x402. Kartein validates every transaction against programmable policies before settlement. Integration with Locus payment infrastructure on Base provides USDC spending controls with full audit trails.
 
-## How Kartein Works
+### Agents That Trust
+Trust is programmable. Each agent operates within defined boundaries — spending limits, approved recipients, time windows. The policy engine enforces 8 sequential trust checks on every transaction. Trust isn't assumed; it's verified.
+
+### Agents That Cooperate
+Multiple agents share a managed vault with individual budgets. One agent's limits don't affect another. Cooperative spending with individual accountability — agents work together without stepping on each other's resources.
+
+### Agents That Keep Secrets
+Agent wallet keys are isolated per-agent and never exposed cross-boundary. Policy rules act as access control — agents can only interact with approved endpoints. The Locus integration provides gasless transactions without exposing private keys.
+
+## Architecture
 
 ```
-Agent → x402 Payment Request → Kartein Policy Engine → Approve/Block → Solana
+Agent → x402 Payment Request → Kartein Policy Engine → Approve/Block → Settlement
+                                      │
+                              ┌───────┴───────┐
+                              │  8 Checks:     │
+                              │  1. Frozen?    │
+                              │  2. Per-tx     │
+                              │  3. Daily cap  │
+                              │  4. Budget     │
+                              │  5. Whitelist  │
+                              │  6. Blocklist  │
+                              │  7. Category   │
+                              │  8. Time       │
+                              └───────────────┘
+                                      │
+                              ┌───────┴───────┐
+                              │               │
+                          Solana          Base (Locus)
+                          Devnet          Mainnet
 ```
 
 ### Five-Layer Architecture
 
 | Layer | Function |
 |-------|----------|
-| **Vault** | Secure USDC deposit pool with per-agent budget isolation |
-| **Policy Engine** | 8 programmable checks: frozen status, per-tx limit, daily cap, total budget, whitelist, blocklist, category limits, time restrictions |
-| **x402 Proxy** | Intercepts HTTP 402 payment requests before settlement |
+| **Vault** | Budget pool with per-agent allocation |
+| **Policy Engine** | 8 programmable validation checks |
+| **x402 Proxy** | Intercepts HTTP 402 payment requests |
 | **AI Monitor** | Anomaly detection on spending patterns |
-| **Dashboard** | Real-time monitoring with kill switch and full audit trail |
-
-### Policy Checks (8 sequential validations)
-
-1. Agent frozen status
-2. Per-transaction amount limit
-3. Daily spending cap
-4. Total budget remaining
-5. Recipient whitelist validation
-6. Blocked recipient check
-7. Category spending limits
-8. Time window restrictions
+| **Dashboard** | Real-time monitoring with kill switch |
 
 ## Tech Stack
 
-- **Blockchain**: Solana (devnet)
-- **Protocol**: x402 (HTTP 402 payment standard)
-- **Frontend**: Next.js 16, React 19, TypeScript
-- **UI**: Tailwind CSS, shadcn/ui, Framer Motion, Recharts
-- **State**: Zustand
-- **Solana**: @solana/web3.js, @solana/spl-token
-- **Deployment**: Vercel
+| Component | Technology |
+|-----------|-----------|
+| Frontend | Next.js 16, React 19, TypeScript |
+| UI | Tailwind CSS, shadcn/ui, Framer Motion |
+| State | Zustand |
+| Solana | @solana/web3.js, @solana/spl-token |
+| Base/Ethereum | viem, Locus Payment API |
+| Charts | Recharts |
+| Testing | Vitest (23 tests) |
+| Deployment | Vercel |
 
 ## Features
 
-- **Real-time transaction feed** — Watch approved and blocked transactions as they happen
-- **Policy engine** — 8 configurable checks per transaction
-- **Kill switch** — Freeze any agent or all agents instantly
-- **Devnet wallet** — Built-in Solana devnet wallet with SOL airdrop
-- **On-chain settlement** — Approved transactions create real Solana devnet transfers
-- **Spending analytics** — Cumulative spending charts with approved/blocked breakdown
-- **Agent management** — Per-agent budgets, policies, and status controls
+- **Agent Terminal** — type natural language commands, watch the policy engine respond
+- **Guided Demo** — 14-step scripted narrative demonstrating all policy checks
+- **Real on-chain settlement** — approved transactions create real Solana devnet transfers
+- **Multi-chain** — Solana devnet + Base mainnet (via Locus)
+- **Policy Engine** — 8 configurable checks per transaction
+- **Kill Switch** — freeze any agent or all agents instantly
+- **Spending Analytics** — cumulative charts with approved/blocked breakdown
+- **23 unit tests** — complete policy engine test coverage
 
 ## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- npm
-
-### Installation
 
 ```bash
 git clone https://github.com/kushwahaamar-dev/kartein.git
 cd kartein
 npm install
-```
-
-### Development
-
-```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Production Build
+### Environment Variables (optional)
 
 ```bash
-npm run build
-npm start
+# Locus API key for Base chain payments
+NEXT_PUBLIC_LOCUS_API_KEY=claw_dev_your_key_here
 ```
 
 ## Live Demo
 
-**[kartein.vercel.app](https://sol-opal-rho.vercel.app)**
+**[Live on Vercel](https://sol-opal-rho.vercel.app)**
 
-1. Click "Launch Dashboard"
-2. Click "Start" on the demo controller
-3. Watch the policy engine approve and block transactions in real-time
-4. Try freezing an agent — all its transactions will be blocked
-5. Request a SOL airdrop to enable on-chain settlement
+### Demo Flow
+1. Click "Launch Dashboard" → click "Guided Demo"
+2. Watch 14 scripted steps demonstrating all policy checks
+3. Use the Agent Terminal — type "Buy $50 of compute from AWS" → BLOCKED
+4. Request SOL airdrop → approved transactions settle on-chain
+5. Click Explorer links → verify real transactions on Solana devnet
 
 ## API
 
 ### Policy Check
-
 ```bash
 POST /api/policy
-Content-Type: application/json
-
 {
   "agent": { ... },
   "amount": 10.00,
-  "recipient": "7xKX...gAsU",
+  "recipient": "0x...",
   "category": "compute"
 }
 ```
 
-Returns:
-```json
-{
-  "approved": false,
-  "violation": "max_per_transaction",
-  "message": "Transaction of $10.00 exceeds per-transaction limit of $5.00",
-  "details": { ... }
-}
-```
-
-### Health Check
-
+### Health
 ```bash
 GET /api/health
 ```
 
-## Architecture
+## Testing
 
+```bash
+npm test
+# 23 tests covering all 8 policy checks
 ```
-┌─────────────────────────────────────────────────┐
-│                    KARTEIN                        │
-│                                                  │
-│  ┌──────────────────────────────────────────┐    │
-│  │  Policy Engine (8 sequential checks)      │    │
-│  │  ├── Agent status (frozen?)               │    │
-│  │  ├── Per-transaction limit                │    │
-│  │  ├── Daily spending cap                   │    │
-│  │  ├── Total budget check                   │    │
-│  │  ├── Recipient whitelist                  │    │
-│  │  ├── Blocked recipient check              │    │
-│  │  ├── Category limits                      │    │
-│  │  └── Time window restrictions             │    │
-│  └──────────────────────────────────────────┘    │
-│                                                  │
-│  ┌──────────────┐  ┌───────────────────────┐    │
-│  │  Dashboard    │  │  Solana Devnet        │    │
-│  │  ├── Feed     │  │  ├── SOL Airdrop      │    │
-│  │  ├── Charts   │  │  ├── Real Transfers   │    │
-│  │  ├── Agents   │  │  └── Explorer Links   │    │
-│  │  └── Kill SW  │  └───────────────────────┘    │
-│  └──────────────┘                                │
-└─────────────────────────────────────────────────┘
-```
+
+## Bounty Tracks
+
+This project targets:
+- **Agents That Pay** — x402 payment validation with Locus
+- **Agents That Trust** — programmable trust via policy engine
+- **Agents That Cooperate** — shared vault, individual budgets
+- **Agents That Keep Secrets** — key isolation, policy-as-access-control
 
 ## License
 
@@ -168,4 +145,4 @@ MIT
 
 ---
 
-Built with conviction at Sol Hack3rs Global Hackathon 2026.
+Built at [Synthesis 2026](https://synthesis.md/) — the first builder event you can enter without a body.

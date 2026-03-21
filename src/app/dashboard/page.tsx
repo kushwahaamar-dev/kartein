@@ -11,6 +11,7 @@ import { DemoController } from '@/components/dashboard/DemoController';
 import { AgentChat } from '@/components/dashboard/AgentChat';
 import { BudgetChart } from '@/components/dashboard/BudgetChart';
 import { WalletPanel } from '@/components/dashboard/WalletPanel';
+import { BaseWallet } from '@/components/dashboard/BaseWallet';
 
 export default function DashboardPage() {
   const agents = useStore((s) => s.agents);
@@ -71,6 +72,9 @@ export default function DashboardPage() {
 
             {/* Devnet Wallet */}
             <WalletPanel />
+
+            {/* Base Wallet (Locus) */}
+            <BaseWallet />
 
             {/* Kill switch */}
             <KillSwitch />
