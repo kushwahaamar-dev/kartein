@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { ShieldAlert, ShieldOff, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -13,32 +13,6 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { useStore } from '@/lib/store';
-
-/* ── Concentric expanding rings (radar pulse) ── */
-function PulseRings() {
-  return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-      {[0, 1, 2].map((i) => (
-        <motion.div
-          key={i}
-          className="absolute rounded-full border border-[#ff3366]/30"
-          initial={{ width: 60, height: 60, opacity: 0.6 }}
-          animate={{
-            width: [60, 200],
-            height: [60, 200],
-            opacity: [0.4, 0],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            delay: i * 1,
-            ease: 'easeOut',
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
 export function KillSwitch() {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -56,162 +30,104 @@ export function KillSwitch() {
   };
 
   return (
-    <div className="data-panel relative overflow-hidden p-6">
-      {/* Status dots */}
-      <div className="mb-4 flex items-center justify-center gap-4 text-[11px]">
-        <div className="flex items-center gap-1.5">
-          <div
-            className={`size-2 rounded-full ${
-              activeCount > 0
-                ? 'bg-[#14f195] shadow-[0_0_8px_rgba(20,241,149,0.5)]'
-                : 'bg-zinc-700'
-            }`}
-          />
-          <span className="font-[var(--font-mono)] text-zinc-400">{activeCount}</span>
-          <span className="text-zinc-600">active</span>
+    <Card className="border-[#e4e4e7] bg-white shadow-none">
+      <CardContent className="p-5">
+        {/* Status dots */}
+        <div className="mb-4 flex items-center justify-center gap-4 text-xs">
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`inline-block h-2 w-2 rounded-full ${
+                activeCount > 0 ? 'bg-[#059669]' : 'bg-[#d4d4d8]'
+              }`}
+            />
+            <span className="font-mono text-[#71717a]">{activeCount}</span>
+            <span className="text-[#a1a1aa]">active</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`inline-block h-2 w-2 rounded-full ${
+                frozenCount > 0 ? 'bg-[#ef4444]' : 'bg-[#d4d4d8]'
+              }`}
+            />
+            <span className="font-mono text-[#71717a]">{frozenCount}</span>
+            <span className="text-[#a1a1aa]">frozen</span>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <div
-            className={`size-2 rounded-full ${
-              frozenCount > 0
-                ? 'bg-[#ff3366] shadow-[0_0_8px_rgba(255,51,102,0.5)]'
-                : 'bg-zinc-700'
-            }`}
-          />
-          <span className="font-[var(--font-mono)] text-zinc-400">{frozenCount}</span>
-          <span className="text-zinc-600">frozen</span>
-        </div>
-      </div>
 
-      {allFrozen ? (
-        /* ── ALL FROZEN state ── */
-        <div className="flex flex-col items-center gap-4">
-          <motion.div
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="text-center"
-          >
-            <p className="font-[var(--font-display)] text-lg uppercase tracking-[0.25em] text-[#ff3366] neon-text-red">
-              ALL SYSTEMS FROZEN
+        {allFrozen ? (
+          <div className="flex flex-col items-center gap-3">
+            <p className="text-sm font-medium text-[#ef4444]">
+              All agents frozen
             </p>
-          </motion.div>
-
-          <motion.div
-            className="w-full"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <Button
-              size="lg"
-              className="w-full border-0 bg-[rgba(0,212,255,0.15)] font-[var(--font-mono)] text-sm uppercase tracking-wider text-[#00d4ff] hover:bg-[rgba(0,212,255,0.25)]"
-              onClick={unfreezeAll}
-            >
-              <ShieldOff className="size-4" />
-              UNFREEZE ALL
-            </Button>
-          </motion.div>
-        </div>
-      ) : (
-        /* ── Kill switch button ── */
-        <div className="relative flex flex-col items-center">
-          <PulseRings />
-
-          <motion.button
-            onClick={() => setDialogOpen(true)}
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
-            className="relative z-10 w-full cursor-pointer"
-          >
-            {/* Hexagonal / angular shape via clip-path */}
-            <div
-              className="relative mx-auto flex items-center justify-center px-8 py-5"
-              style={{
-                background: 'linear-gradient(135deg, #cc1a4a, #ff3366, #cc1a4a)',
-                clipPath: 'polygon(8% 0%, 92% 0%, 100% 30%, 100% 70%, 92% 100%, 8% 100%, 0% 70%, 0% 30%)',
-                boxShadow: '0 0 40px rgba(255,51,102,0.4), inset 0 1px 0 rgba(255,255,255,0.1)',
-              }}
-            >
-              {/* Pulsing glow overlay */}
-              <motion.div
-                className="absolute inset-0"
-                style={{
-                  clipPath: 'polygon(8% 0%, 92% 0%, 100% 30%, 100% 70%, 92% 100%, 8% 100%, 0% 70%, 0% 30%)',
-                  background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.1), transparent)',
-                }}
-                animate={{ opacity: [0.3, 0.7, 0.3] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-
-              <div className="relative flex flex-col items-center gap-1">
-                <ShieldAlert className="size-6 text-white" style={{ filter: 'drop-shadow(0 0 8px rgba(255,255,255,0.3))' }} />
-                <span className="font-[var(--font-display)] text-xs uppercase tracking-[0.2em] text-white">
-                  EMERGENCY FREEZE ALL
-                </span>
-              </div>
-            </div>
-          </motion.button>
-
-          {/* Unfreeze partial (if some frozen) */}
-          {frozenCount > 0 && (
-            <motion.div
-              className="mt-4 w-full"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <Button
-                size="sm"
-                className="w-full border-0 bg-[rgba(0,212,255,0.1)] font-[var(--font-mono)] text-[11px] uppercase tracking-wider text-[#00d4ff] hover:bg-[rgba(0,212,255,0.2)]"
-                onClick={unfreezeAll}
-              >
-                <ShieldOff className="size-3.5" />
-                UNFREEZE ALL
-              </Button>
-            </motion.div>
-          )}
-        </div>
-      )}
-
-      {/* ── Confirmation Dialog ── */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="border-[#ff3366]/30 bg-[#0a101f] sm:max-w-md">
-          <div className="absolute inset-0 rounded-lg bg-[rgba(255,51,102,0.03)]" />
-          <DialogHeader className="relative">
-            <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full border border-[#ff3366]/30 bg-[rgba(255,51,102,0.1)]">
-              <AlertTriangle
-                className="size-8 text-[#ff3366]"
-                style={{ filter: 'drop-shadow(0 0 10px rgba(255,51,102,0.5))' }}
-              />
-            </div>
-            <DialogTitle className="text-center font-[var(--font-display)] text-lg uppercase tracking-wider text-[#ff3366] neon-text-red">
-              EMERGENCY FREEZE
-            </DialogTitle>
-            <DialogDescription className="text-center text-zinc-400">
-              This will immediately freeze{' '}
-              <strong className="font-[var(--font-mono)] text-white">{activeCount}</strong> active
-              agent{activeCount !== 1 ? 's' : ''}. All pending and future transactions will be
-              blocked until agents are manually unfrozen.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="relative flex gap-2 sm:flex-row">
             <Button
               variant="outline"
-              className="flex-1 border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800"
-              onClick={() => setDialogOpen(false)}
+              className="w-full border-[#e4e4e7] text-[#09090b] hover:bg-[#fafafa]"
+              onClick={unfreezeAll}
             >
-              CANCEL
+              <ShieldOff className="mr-2 h-4 w-4" />
+              Unfreeze All
             </Button>
-            <button
-              className="btn-neon-red flex-1 rounded-lg px-4 py-2 font-[var(--font-mono)] text-sm font-bold uppercase tracking-wider text-white"
-              onClick={handleFreezeAll}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Button
+              className="w-full bg-[#ef4444] text-white hover:bg-[#dc2626]"
+              onClick={() => setDialogOpen(true)}
             >
-              <span className="flex items-center justify-center gap-2">
-                <ShieldAlert className="size-4" />
-                FREEZE ALL NOW
-              </span>
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+              <ShieldAlert className="mr-2 h-4 w-4" />
+              Freeze All Agents
+            </Button>
+
+            {frozenCount > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full border-[#e4e4e7] text-[#71717a] hover:bg-[#fafafa]"
+                onClick={unfreezeAll}
+              >
+                <ShieldOff className="mr-2 h-3.5 w-3.5" />
+                Unfreeze All
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Confirmation Dialog */}
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogContent className="border-[#e4e4e7] bg-white sm:max-w-md">
+            <DialogHeader>
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#ef4444]/20 bg-[#ef4444]/5">
+                <AlertTriangle className="h-6 w-6 text-[#ef4444]" />
+              </div>
+              <DialogTitle className="text-center text-lg font-semibold text-[#09090b]">
+                Freeze all agents
+              </DialogTitle>
+              <DialogDescription className="text-center text-sm text-[#71717a]">
+                This will immediately freeze{' '}
+                <strong className="font-mono text-[#09090b]">{activeCount}</strong> active
+                agent{activeCount !== 1 ? 's' : ''}. All pending and future transactions
+                will be blocked until agents are manually unfrozen.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex gap-2 sm:flex-row">
+              <Button
+                variant="outline"
+                className="flex-1 border-[#e4e4e7] text-[#71717a] hover:bg-[#fafafa]"
+                onClick={() => setDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="flex-1 bg-[#ef4444] text-white hover:bg-[#dc2626]"
+                onClick={handleFreezeAll}
+              >
+                <ShieldAlert className="mr-2 h-4 w-4" />
+                Freeze All
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
   );
 }

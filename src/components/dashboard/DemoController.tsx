@@ -1,7 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Play, Square, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { useStore } from '@/lib/store';
 
 const SPEED_OPTIONS = [
@@ -19,88 +20,76 @@ export function DemoController() {
   const resetAll = useStore((s) => s.resetAll);
 
   return (
-    <div className="data-panel overflow-hidden">
-      <div className="data-panel-header flex items-center justify-between gap-4 px-4 py-2.5">
+    <Card className="border-[#e4e4e7] bg-white shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         {/* Left: Label + status */}
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-[var(--font-display)] uppercase tracking-[0.2em] text-zinc-400">
-            SIMULATION
+          <span className="text-xs font-medium text-[#71717a]">
+            Demo
           </span>
           <div className="flex items-center gap-1.5">
-            {demoRunning ? (
-              <motion.div
-                className="flex items-center gap-1.5"
-                animate={{ opacity: [0.6, 1, 0.6] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                <div className="size-1.5 rounded-full bg-[#14f195] shadow-[0_0_6px_rgba(20,241,149,0.6)]" />
-                <span className="font-[var(--font-mono)] text-[10px] text-[#14f195]">RUNNING</span>
-              </motion.div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <div className="size-1.5 rounded-full bg-zinc-600" />
-                <span className="font-[var(--font-mono)] text-[10px] text-zinc-600">STANDBY</span>
-              </div>
-            )}
+            <span
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                demoRunning ? 'bg-[#059669]' : 'bg-[#d4d4d8]'
+              }`}
+            />
+            <span className="font-mono text-[10px] text-[#71717a]">
+              {demoRunning ? 'Running' : 'Stopped'}
+            </span>
           </div>
         </div>
 
         {/* Center: Play/Stop */}
         <div className="flex items-center gap-2">
           {!demoRunning ? (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="btn-neon-green flex items-center gap-1.5 rounded-lg px-4 py-1.5 font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-[#030712]"
+            <Button
+              size="sm"
+              className="h-7 gap-1.5 bg-[#09090b] px-3 text-xs font-medium text-white hover:bg-[#09090b]/90"
               onClick={startDemo}
             >
-              <Play className="size-3.5" />
-              START
-            </motion.button>
+              <Play className="h-3 w-3" />
+              Start
+            </Button>
           ) : (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="btn-neon-red flex items-center gap-1.5 rounded-lg px-4 py-1.5 font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-white"
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 gap-1.5 border-[#e4e4e7] px-3 text-xs font-medium text-[#09090b] hover:bg-[#fafafa]"
               onClick={stopDemo}
             >
-              <Square className="size-3" />
-              STOP
-            </motion.button>
+              <Square className="h-3 w-3" />
+              Stop
+            </Button>
           )}
         </div>
 
-        {/* Right: Speed selector */}
-        <div className="flex items-center gap-1">
-          {SPEED_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              onClick={() => setDemoSpeed(option.value)}
-              className={`rounded px-2.5 py-1 font-[var(--font-mono)] text-[10px] font-bold transition-all ${
-                demoSpeed === option.value
-                  ? 'bg-[rgba(20,241,149,0.15)] text-[#14f195] shadow-[0_0_8px_rgba(20,241,149,0.2)]'
-                  : 'text-zinc-600 hover:text-zinc-400'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
+        {/* Right: Speed selector + Reset */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5 rounded-lg border border-[#e4e4e7] p-0.5">
+            {SPEED_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                onClick={() => setDemoSpeed(option.value)}
+                className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                  demoSpeed === option.value
+                    ? 'bg-[#09090b] text-white'
+                    : 'text-[#a1a1aa] hover:text-[#71717a]'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={resetAll}
+            className="flex items-center gap-1 text-xs text-[#a1a1aa] transition-colors hover:text-[#71717a]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
         </div>
       </div>
-
-      {/* Bottom bar */}
-      <div className="flex items-center justify-between px-4 py-1.5">
-        <p className="text-[10px] text-zinc-600">
-          Simulate AI agent x402 payment requests in real-time.
-        </p>
-        <button
-          onClick={resetAll}
-          className="flex items-center gap-1 font-[var(--font-mono)] text-[10px] text-zinc-600 transition-colors hover:text-zinc-400"
-        >
-          <RotateCcw className="size-2.5" />
-          Reset
-        </button>
-      </div>
-    </div>
+    </Card>
   );
 }

@@ -1,34 +1,26 @@
 import type { Metadata } from 'next';
-import { Syne, Outfit, JetBrains_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
-const syne = Syne({
-  variable: '--font-display',
+const geistSans = Geist({
+  variable: '--font-geist-sans',
   subsets: ['latin'],
-  weight: ['700', '800'],
 });
 
-const outfit = Outfit({
-  variable: '--font-body',
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-mono',
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
 });
 
 export const metadata: Metadata = {
-  title: 'AgentVault — Spending Firewall for AI Agents on Solana',
+  title: 'Kartein — Spending Firewall for AI Agents on Solana',
   description:
-    'The first on-chain programmable spending control system for autonomous AI agents. Set limits, enforce policies, and stay in control on Solana.',
-  keywords: ['Solana', 'AI Agents', 'x402', 'Spending Controls', 'DeFi', 'Web3', 'AgentVault'],
+    'Kartein sits between your AI agents and your wallet. Every transaction is validated, logged, and controllable.',
+  keywords: ['Solana', 'AI Agents', 'x402', 'Spending Controls', 'DeFi', 'Web3', 'Kartein'],
   openGraph: {
-    title: 'AgentVault — Spending Firewall for AI Agents on Solana',
-    description: 'The first on-chain programmable spending control system for autonomous AI agents.',
+    title: 'Kartein — Spending Firewall for AI Agents on Solana',
+    description: 'Kartein sits between your AI agents and your wallet. Every transaction is validated, logged, and controllable.',
     type: 'website',
   },
 };
@@ -39,11 +31,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${outfit.variable} ${jetbrainsMono.variable} dark antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-screen bg-[#030712] text-white" style={{ fontFamily: 'var(--font-body)' }}>
+      <body className="min-h-screen bg-white text-[#09090b]">
         {children}
-        <Toaster position="bottom-right" theme="dark" />
+        <Toaster position="bottom-right" />
       </body>
     </html>
   );
