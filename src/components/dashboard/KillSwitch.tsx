@@ -1,9 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { ShieldAlert, ShieldOff, AlertTriangle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -30,104 +27,77 @@ export function KillSwitch() {
   };
 
   return (
-    <Card className="border-[#e4e4e7] bg-white shadow-none">
-      <CardContent className="p-5">
+    <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+      <div className="p-5">
         {/* Status dots */}
         <div className="mb-4 flex items-center justify-center gap-4 text-xs">
           <div className="flex items-center gap-1.5">
             <span
-              className={`inline-block h-2 w-2 rounded-full ${
-                activeCount > 0 ? 'bg-[#059669]' : 'bg-[#d4d4d8]'
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                activeCount > 0 ? 'bg-emerald-500' : 'bg-zinc-300'
               }`}
             />
-            <span className="font-mono text-[#71717a]">{activeCount}</span>
-            <span className="text-[#a1a1aa]">active</span>
+            <span className="font-mono tabular-nums text-zinc-600">{activeCount}</span>
+            <span className="text-zinc-400">active</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`inline-block h-2 w-2 rounded-full ${
-                frozenCount > 0 ? 'bg-[#ef4444]' : 'bg-[#d4d4d8]'
-              }`}
-            />
-            <span className="font-mono text-[#71717a]">{frozenCount}</span>
-            <span className="text-[#a1a1aa]">frozen</span>
-          </div>
+          {frozenCount > 0 && (
+            <div className="flex items-center gap-1.5">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-500" />
+              <span className="font-mono tabular-nums text-zinc-600">{frozenCount}</span>
+              <span className="text-zinc-400">frozen</span>
+            </div>
+          )}
         </div>
 
         {allFrozen ? (
           <div className="flex flex-col items-center gap-3">
-            <p className="text-sm font-medium text-[#ef4444]">
-              All agents frozen
-            </p>
-            <Button
-              variant="outline"
-              className="w-full border-[#e4e4e7] text-[#09090b] hover:bg-[#fafafa]"
+            <p className="text-sm font-medium text-red-500">All agents frozen</p>
+            <button
               onClick={unfreezeAll}
+              className="w-full rounded-lg bg-zinc-950 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 active:translate-y-px"
             >
-              <ShieldOff className="mr-2 h-4 w-4" />
               Unfreeze All
-            </Button>
+            </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
-            <Button
-              className="w-full bg-[#ef4444] text-white hover:bg-[#dc2626]"
-              onClick={() => setDialogOpen(true)}
-            >
-              <ShieldAlert className="mr-2 h-4 w-4" />
-              Freeze All Agents
-            </Button>
-
-            {frozenCount > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full border-[#e4e4e7] text-[#71717a] hover:bg-[#fafafa]"
-                onClick={unfreezeAll}
-              >
-                <ShieldOff className="mr-2 h-3.5 w-3.5" />
-                Unfreeze All
-              </Button>
-            )}
-          </div>
+          <button
+            onClick={() => setDialogOpen(true)}
+            className="w-full rounded-lg bg-red-500 py-2.5 text-sm font-medium text-white hover:bg-red-600 active:translate-y-px"
+          >
+            Freeze All Agents
+          </button>
         )}
 
         {/* Confirmation Dialog */}
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="border-[#e4e4e7] bg-white sm:max-w-md">
+          <DialogContent className="bg-white sm:max-w-md">
             <DialogHeader>
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#ef4444]/20 bg-[#ef4444]/5">
-                <AlertTriangle className="h-6 w-6 text-[#ef4444]" />
-              </div>
-              <DialogTitle className="text-center text-lg font-semibold text-[#09090b]">
-                Freeze all agents
+              <DialogTitle className="text-lg font-semibold text-zinc-950">
+                Freeze all agents?
               </DialogTitle>
-              <DialogDescription className="text-center text-sm text-[#71717a]">
-                This will immediately freeze{' '}
-                <strong className="font-mono text-[#09090b]">{activeCount}</strong> active
-                agent{activeCount !== 1 ? 's' : ''}. All pending and future transactions
-                will be blocked until agents are manually unfrozen.
+              <DialogDescription className="text-sm text-zinc-600">
+                This will immediately block all transactions.{' '}
+                <span className="font-mono font-medium text-zinc-950">{activeCount}</span> active
+                agent{activeCount !== 1 ? 's' : ''} will be frozen.
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter className="flex gap-2 sm:flex-row">
-              <Button
-                variant="outline"
-                className="flex-1 border-[#e4e4e7] text-[#71717a] hover:bg-[#fafafa]"
+            <DialogFooter>
+              <button
                 onClick={() => setDialogOpen(false)}
+                className="flex-1 rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 ring-1 ring-zinc-950/10 hover:bg-zinc-50 active:translate-y-px"
               >
                 Cancel
-              </Button>
-              <Button
-                className="flex-1 bg-[#ef4444] text-white hover:bg-[#dc2626]"
+              </button>
+              <button
                 onClick={handleFreezeAll}
+                className="flex-1 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 active:translate-y-px"
               >
-                <ShieldAlert className="mr-2 h-4 w-4" />
                 Freeze All
-              </Button>
+              </button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

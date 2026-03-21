@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { useStore } from '@/lib/store';
 import type { Transaction } from '@/lib/types';
 
@@ -32,7 +30,7 @@ function truncateSignature(sig: string): string {
   return `${sig.slice(0, 8)}...${sig.slice(-4)}`;
 }
 
-function TransactionRow({ tx }: { tx: Transaction }) {
+function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) {
   const [relativeTime, setRelativeTime] = useState(formatRelativeTime(tx.timestamp));
 
   useEffect(() => {
@@ -45,55 +43,59 @@ function TransactionRow({ tx }: { tx: Transaction }) {
   const isApproved = tx.status === 'approved';
 
   return (
-    <div className="border-b border-[#f4f4f5] px-4 py-3 transition-colors hover:bg-[#fafafa]">
+    <div
+      className={`px-4 py-3 transition-colors hover:bg-zinc-50 ${
+        !isFirst ? 'border-t border-zinc-950/5' : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
           {/* Status dot */}
           <div className="mt-1.5 shrink-0">
             <span
-              className={`inline-block h-2 w-2 rounded-full ${
-                isApproved ? 'bg-[#059669]' : 'bg-[#ef4444]'
+              className={`inline-block h-1.5 w-1.5 rounded-full ${
+                isApproved ? 'bg-emerald-500' : 'bg-red-500'
               }`}
             />
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
-            {/* Top line */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Top line: status + agent + amount */}
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`font-mono text-[10px] font-medium uppercase ${
-                  isApproved ? 'text-[#059669]' : 'text-[#ef4444]'
+                className={`text-[10px] font-medium uppercase tracking-wider ${
+                  isApproved ? 'text-emerald-600' : 'text-red-500'
                 }`}
               >
-                {isApproved ? 'Approved' : 'Blocked'}
+                {isApproved ? 'APPROVED' : 'BLOCKED'}
               </span>
-              <span className="text-xs text-[#71717a]">
+              <span className="text-sm font-medium text-zinc-950">
                 {tx.agentName}
               </span>
-              <span className="font-mono text-sm font-medium text-[#09090b] tabular-nums">
+              <span className="font-mono font-semibold tabular-nums text-zinc-950">
                 ${tx.amount.toFixed(2)}
               </span>
+              <span className="text-xs text-zinc-400">USDC</span>
             </div>
 
             {/* Second line: Recipient + Category */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="font-mono text-[#a1a1aa]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-zinc-400">
                 {truncateAddress(tx.recipient)}
               </span>
               {tx.recipientLabel && (
-                <span className="text-[#a1a1aa]">({tx.recipientLabel})</span>
+                <span className="text-xs text-zinc-400">
+                  {tx.recipientLabel}
+                </span>
               )}
-              <Badge
-                variant="secondary"
-                className="rounded border-0 bg-[#f4f4f5] px-1.5 py-0 font-mono text-[9px] text-[#71717a]"
-              >
+              <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-600">
                 {tx.category}
-              </Badge>
+              </span>
             </div>
 
             {/* Violation reason */}
             {!isApproved && tx.violationMessage && (
-              <p className="text-[11px] leading-relaxed text-[#ef4444]">
+              <p className="text-xs text-red-500">
                 {tx.violationMessage}
               </p>
             )}
@@ -104,7 +106,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
                 href={`https://explorer.solana.com/tx/${tx.txSignature}?cluster=devnet`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#a1a1aa] transition-colors hover:text-[#09090b]"
+                className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400 underline-offset-2 transition-colors hover:text-zinc-600"
               >
                 {truncateSignature(tx.txSignature)}
                 <ExternalLink className="h-2.5 w-2.5" />
@@ -114,7 +116,7 @@ function TransactionRow({ tx }: { tx: Transaction }) {
         </div>
 
         {/* Timestamp */}
-        <span className="mt-0.5 shrink-0 font-mono text-[10px] text-[#a1a1aa]">
+        <span className="mt-0.5 shrink-0 text-xs text-zinc-400">
           {relativeTime}
         </span>
       </div>
@@ -127,33 +129,32 @@ export function TransactionFeed() {
 
   if (transactions.length === 0) {
     return (
-      <Card className="flex h-[420px] flex-col items-center justify-center gap-2 border-[#e4e4e7] bg-white shadow-none">
-        <p className="text-sm text-[#a1a1aa]">No transactions yet</p>
-        <p className="text-xs text-[#d4d4d8]">
-          Start the simulation to see live data.
+      <div className="flex h-[420px] flex-col items-center justify-center gap-1 rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <p className="text-sm text-zinc-400">No transactions yet</p>
+        <p className="text-xs text-zinc-400">
+          Start the demo to begin.
         </p>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="overflow-hidden border-[#e4e4e7] bg-white shadow-none">
+    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#e4e4e7] px-4 py-3">
-        <h3 className="text-sm font-medium text-[#09090b]">Transactions</h3>
-        <Badge
-          variant="secondary"
-          className="rounded bg-[#f4f4f5] font-mono text-[10px] text-[#71717a]"
-        >
+      <div className="flex items-center justify-between px-4 py-3">
+        <h3 className="text-sm font-medium text-zinc-950">Transactions</h3>
+        <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600">
           {transactions.length}
-        </Badge>
+        </span>
       </div>
 
-      <ScrollArea className="h-[420px]">
-        {transactions.map((tx) => (
-          <TransactionRow key={tx.id} tx={tx} />
-        ))}
-      </ScrollArea>
-    </Card>
+      <div className="border-t border-zinc-950/5">
+        <ScrollArea className="h-[420px]">
+          {transactions.map((tx, i) => (
+            <TransactionRow key={tx.id} tx={tx} isFirst={i === 0} />
+          ))}
+        </ScrollArea>
+      </div>
+    </div>
   );
 }

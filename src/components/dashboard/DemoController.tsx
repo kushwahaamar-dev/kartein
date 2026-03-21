@@ -1,8 +1,6 @@
 'use client';
 
 import { Play, Square, RotateCcw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { useStore } from '@/lib/store';
 
 const SPEED_OPTIONS = [
@@ -20,76 +18,69 @@ export function DemoController() {
   const resetAll = useStore((s) => s.resetAll);
 
   return (
-    <Card className="border-[#e4e4e7] bg-white shadow-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        {/* Left: Label + status */}
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-medium text-[#71717a]">
-            Demo
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-50 px-5 py-3 ring-1 ring-zinc-950/[0.04]">
+      {/* Left: Label + status */}
+      <div className="flex items-center gap-3">
+        <span className="text-sm font-medium text-zinc-950">Demo</span>
+        <div className="flex items-center gap-1.5">
+          <span
+            className={`inline-block h-1.5 w-1.5 rounded-full ${
+              demoRunning ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-300'
+            }`}
+          />
+          <span className="text-sm text-zinc-600">
+            {demoRunning ? 'Running' : 'Stopped'}
           </span>
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`inline-block h-1.5 w-1.5 rounded-full ${
-                demoRunning ? 'bg-[#059669]' : 'bg-[#d4d4d8]'
-              }`}
-            />
-            <span className="font-mono text-[10px] text-[#71717a]">
-              {demoRunning ? 'Running' : 'Stopped'}
-            </span>
-          </div>
-        </div>
-
-        {/* Center: Play/Stop */}
-        <div className="flex items-center gap-2">
-          {!demoRunning ? (
-            <Button
-              size="sm"
-              className="h-7 gap-1.5 bg-[#09090b] px-3 text-xs font-medium text-white hover:bg-[#09090b]/90"
-              onClick={startDemo}
-            >
-              <Play className="h-3 w-3" />
-              Start
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 gap-1.5 border-[#e4e4e7] px-3 text-xs font-medium text-[#09090b] hover:bg-[#fafafa]"
-              onClick={stopDemo}
-            >
-              <Square className="h-3 w-3" />
-              Stop
-            </Button>
-          )}
-        </div>
-
-        {/* Right: Speed selector + Reset */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-lg border border-[#e4e4e7] p-0.5">
-            {SPEED_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => setDemoSpeed(option.value)}
-                className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-medium transition-colors ${
-                  demoSpeed === option.value
-                    ? 'bg-[#09090b] text-white'
-                    : 'text-[#a1a1aa] hover:text-[#71717a]'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={resetAll}
-            className="flex items-center gap-1 text-xs text-[#a1a1aa] transition-colors hover:text-[#71717a]"
-          >
-            <RotateCcw className="h-3 w-3" />
-            <span className="hidden sm:inline">Reset</span>
-          </button>
         </div>
       </div>
-    </Card>
+
+      {/* Center: Play/Stop */}
+      <div className="flex items-center gap-2">
+        {!demoRunning ? (
+          <button
+            onClick={startDemo}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-1.5 text-xs font-medium text-white active:translate-y-px"
+          >
+            <Play className="h-3 w-3" />
+            Start
+          </button>
+        ) : (
+          <button
+            onClick={stopDemo}
+            className="inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-950/10 active:translate-y-px"
+          >
+            <Square className="h-3 w-3" />
+            Stop
+          </button>
+        )}
+      </div>
+
+      {/* Right: Speed selector + Reset */}
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-zinc-950/10">
+          {SPEED_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              onClick={() => setDemoSpeed(option.value)}
+              className={`rounded-md px-2.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                demoSpeed === option.value
+                  ? 'bg-zinc-950 text-white'
+                  : 'text-zinc-400 hover:text-zinc-600'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          onClick={resetAll}
+          className="inline-flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-zinc-950"
+        >
+          <RotateCcw className="h-3 w-3" />
+          <span className="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
   );
 }

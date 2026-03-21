@@ -1,26 +1,34 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { Instrument_Serif } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const geist = Geist({
+  variable: '--font-sans',
   subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+  variable: '--font-mono',
   subsets: ['latin'],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: '--font-serif',
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
 });
 
 export const metadata: Metadata = {
   title: 'Kartein — Spending Firewall for AI Agents on Solana',
   description:
-    'Kartein sits between your AI agents and your wallet. Every transaction is validated, logged, and controllable.',
-  keywords: ['Solana', 'AI Agents', 'x402', 'Spending Controls', 'DeFi', 'Web3', 'Kartein'],
+    'The first programmable spending control layer for autonomous AI agents. Set limits, enforce policies, stay in control. Built on Solana.',
+  keywords: ['Solana', 'AI Agents', 'x402', 'Spending Controls', 'DeFi', 'Kartein'],
   openGraph: {
     title: 'Kartein — Spending Firewall for AI Agents on Solana',
-    description: 'Kartein sits between your AI agents and your wallet. Every transaction is validated, logged, and controllable.',
+    description: 'Programmable spending controls for autonomous AI agents on Solana.',
     type: 'website',
   },
 };
@@ -31,9 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased`}
     >
-      <body className="min-h-screen bg-white text-[#09090b]">
+      <body className="grain min-h-svh bg-white text-zinc-950 font-[family-name:var(--font-sans)]">
         {children}
         <Toaster position="bottom-right" />
       </body>

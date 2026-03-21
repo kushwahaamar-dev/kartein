@@ -1,9 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { DollarSign, Shield, Activity, TrendingUp } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { useStore } from '@/lib/store';
 
 export function StatsOverview() {
@@ -21,102 +18,93 @@ export function StatsOverview() {
       ? Math.min((stats.totalSpent / stats.totalDeposited) * 100, 100)
       : 0;
 
+  const approvalColor =
+    stats.approvalRate > 80
+      ? 'text-emerald-600'
+      : stats.approvalRate > 60
+        ? 'text-amber-600'
+        : 'text-red-500';
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {/* TOTAL SPENT */}
-      <Card className="border-[#e4e4e7] bg-white shadow-none">
-        <CardContent className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#a1a1aa]">
-              Total Spent
-            </p>
-            <DollarSign className="h-4 w-4 text-[#a1a1aa]" />
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl font-semibold tabular-nums text-[#09090b]">
+      <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <div className="p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            Total Spent
+          </p>
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-950">
               ${stats.totalSpent.toFixed(2)}
             </span>
-            <span className="font-mono text-xs text-[#a1a1aa]">
+            <span className="text-sm text-zinc-600">
               / ${stats.totalDeposited}
             </span>
           </div>
           <div className="mt-3">
-            <Progress
-              value={budgetPct}
-              className="h-1.5 bg-[#f4f4f5] [&>div]:bg-[#09090b]"
-            />
+            <div className="h-1 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div
+                className="h-full rounded-full bg-zinc-950 transition-all duration-500"
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* AGENTS */}
-      <Card className="border-[#e4e4e7] bg-white shadow-none">
-        <CardContent className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#a1a1aa]">
-              Agents
+      <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <div className="p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            Agents
+          </p>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-950">
+              {stats.activeAgents}
+            </span>
+            <span className="text-sm text-zinc-600">active</span>
+          </div>
+          {stats.frozenAgents > 0 && (
+            <p className="mt-1 text-xs text-red-500">
+              {stats.frozenAgents} frozen
             </p>
-            <Shield className="h-4 w-4 text-[#a1a1aa]" />
-          </div>
-          <div className="flex items-baseline gap-3">
-            <div className="flex items-baseline gap-1">
-              <span className="font-mono text-2xl font-semibold tabular-nums text-[#09090b]">
-                {stats.activeAgents}
-              </span>
-              <span className="text-xs text-[#71717a]">active</span>
-            </div>
-            {stats.frozenAgents > 0 && (
-              <div className="flex items-baseline gap-1">
-                <span className="font-mono text-2xl font-semibold tabular-nums text-[#ef4444]">
-                  {stats.frozenAgents}
-                </span>
-                <span className="text-xs text-[#71717a]">frozen</span>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          )}
+        </div>
+      </div>
 
-      {/* TRANSACTIONS TODAY */}
-      <Card className="border-[#e4e4e7] bg-white shadow-none">
-        <CardContent className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#a1a1aa]">
-              Transactions
-            </p>
-            <Activity className="h-4 w-4 text-[#a1a1aa]" />
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl font-semibold tabular-nums text-[#09090b]">
+      {/* TRANSACTIONS */}
+      <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <div className="p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            Transactions
+          </p>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-semibold tabular-nums text-zinc-950">
               {stats.transactionsToday}
             </span>
-            <span className="text-xs text-[#71717a]">today</span>
+            <span className="text-sm text-zinc-600">today</span>
           </div>
           {stats.blockedToday > 0 && (
-            <p className="mt-1 font-mono text-xs text-[#ef4444]">
+            <p className="mt-1 text-xs text-red-500">
               {stats.blockedToday} blocked
             </p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* APPROVAL RATE */}
-      <Card className="border-[#e4e4e7] bg-white shadow-none">
-        <CardContent className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#a1a1aa]">
-              Approval Rate
-            </p>
-            <TrendingUp className="h-4 w-4 text-[#a1a1aa]" />
-          </div>
-          <div className="flex items-baseline gap-0.5">
-            <span className="font-mono text-2xl font-semibold tabular-nums text-[#09090b]">
-              {stats.approvalRate.toFixed(1)}
+      <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <div className="p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+            Approval Rate
+          </p>
+          <div className="mt-3">
+            <span className={`font-mono text-2xl font-semibold tabular-nums ${approvalColor}`}>
+              {stats.approvalRate.toFixed(1)}%
             </span>
-            <span className="font-mono text-sm text-[#71717a]">%</span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

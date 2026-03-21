@@ -15,21 +15,21 @@ export default function DashboardPage() {
   const agents = useStore((s) => s.agents);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-white">
       <Header />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-[1400px] px-4 py-8 lg:px-8">
         {/* Page heading */}
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#09090b]">
+          <h1 className="text-xl font-semibold text-zinc-950">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#71717a]">
+          <p className="mt-1 text-sm text-zinc-500">
             Monitor and control your AI agent spending in real-time.
           </p>
         </div>
 
-        {/* Stats overview bar */}
+        {/* Stats overview */}
         <div className="mb-6">
           <StatsOverview />
         </div>
@@ -40,18 +40,18 @@ export default function DashboardPage() {
         </div>
 
         {/* Two-column layout */}
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
           {/* Left column: Transaction Feed + Budget Chart */}
           <div className="flex flex-col gap-6">
             <TransactionFeed />
             <BudgetChart />
           </div>
 
-          {/* Right column: Agent Cards + Kill Switch */}
+          {/* Right column: Agent Cards + Wallet + Kill Switch */}
           <div className="flex flex-col gap-4">
             {/* Agent cards header */}
-            <div className="flex items-center gap-2 px-1">
-              <span className="text-xs font-medium uppercase tracking-wider text-[#71717a]">
+            <div className="px-1">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Agents ({agents.length})
               </span>
             </div>

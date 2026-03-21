@@ -1,113 +1,100 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Shield, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const isDashboard = pathname?.startsWith('/dashboard');
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#e4e4e7] bg-white/80 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 w-full border-b border-zinc-950/5 bg-white/80 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-[#09090b]" />
-          <span className="text-sm font-semibold tracking-tight text-[#09090b]">
+        <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-70">
+          <Shield className="h-[18px] w-[18px] text-zinc-950" strokeWidth={1.8} />
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
             Kartein
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-6 md:flex">
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-1 md:flex">
           {[
             { href: '/dashboard', label: 'Dashboard' },
-            { href: '#docs', label: 'Docs' },
-            { href: 'https://github.com', label: 'GitHub', external: true },
-          ].map((link) => {
-            const cls =
-              'text-sm text-[#71717a] transition-colors hover:text-[#09090b]';
-            if (link.external) {
-              return (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cls}
-                >
-                  {link.label}
-                </a>
-              );
-            }
-            return (
-              <Link key={link.label} href={link.href} className={cls}>
+            { href: 'https://github.com/kushwahaamar-dev/kartein', label: 'GitHub', external: true },
+          ].map((link) =>
+            link.external ? (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-md px-3 py-1.5 text-[13px] font-medium text-zinc-500 transition-colors duration-150 hover:text-zinc-950"
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link
+                key={link.label}
+                href={link.href}
+                className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 ${
+                  isDashboard && link.href === '/dashboard'
+                    ? 'text-zinc-950'
+                    : 'text-zinc-500 hover:text-zinc-950'
+                }`}
+              >
                 {link.label}
               </Link>
-            );
-          })}
+            )
+          )}
         </nav>
 
-        {/* Right side: CTA */}
-        <div className="hidden items-center md:flex">
+        {/* CTA */}
+        <div className="hidden md:block">
           <Link href="/dashboard">
-            <Button size="sm" className="h-8 rounded-lg bg-[#09090b] px-4 text-xs font-medium text-white hover:bg-[#09090b]/90">
+            <button className="h-8 rounded-lg bg-zinc-950 px-3.5 text-[13px] font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px active:bg-zinc-700">
               Launch App
-            </Button>
+            </button>
           </Link>
         </div>
 
-        {/* Mobile menu toggle */}
+        {/* Mobile toggle */}
         <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#71717a] transition-colors hover:text-[#09090b] md:hidden"
-          aria-label="Toggle menu"
+          onClick={() => setOpen(!open)}
+          className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:text-zinc-950 md:hidden"
         >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
       </div>
 
-      {/* Mobile Navigation */}
-      {mobileOpen && (
-        <div className="border-t border-[#e4e4e7] bg-white md:hidden">
-          <nav className="flex flex-col gap-1 p-4">
-            {[
-              { href: '/dashboard', label: 'Dashboard' },
-              { href: '#docs', label: 'Docs' },
-              { href: 'https://github.com', label: 'GitHub', external: true },
-            ].map((link) => {
-              const cls =
-                'rounded-lg px-3 py-2.5 text-sm text-[#71717a] transition-colors hover:text-[#09090b] hover:bg-[#f4f4f5]';
-              if (link.external) {
-                return (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cls}
-                  >
-                    {link.label}
-                  </a>
-                );
-              }
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cls}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <div className="mt-2 border-t border-[#e4e4e7] pt-3">
-              <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
-                <Button className="w-full bg-[#09090b] text-white hover:bg-[#09090b]/90">
+      {/* Mobile menu */}
+      {open && (
+        <div className="border-t border-zinc-950/5 bg-white p-4 md:hidden">
+          <nav className="flex flex-col gap-1">
+            <Link
+              href="/dashboard"
+              onClick={() => setOpen(false)}
+              className="rounded-md px-3 py-2 text-[13px] font-medium text-zinc-600 hover:text-zinc-950"
+            >
+              Dashboard
+            </Link>
+            <a
+              href="https://github.com/kushwahaamar-dev/kartein"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md px-3 py-2 text-[13px] font-medium text-zinc-600 hover:text-zinc-950"
+            >
+              GitHub
+            </a>
+            <div className="mt-2 border-t border-zinc-950/5 pt-3">
+              <Link href="/dashboard" onClick={() => setOpen(false)}>
+                <button className="w-full rounded-lg bg-zinc-950 px-4 py-2 text-[13px] font-medium text-white">
                   Launch App
-                </Button>
+                </button>
               </Link>
             </div>
           </nav>

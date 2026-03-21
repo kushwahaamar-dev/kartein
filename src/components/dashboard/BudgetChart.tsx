@@ -12,7 +12,6 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { Card } from '@/components/ui/card';
 import { useStore } from '@/lib/store';
 import type { Transaction } from '@/lib/types';
 
@@ -78,16 +77,16 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 shadow-sm">
-      <p className="mb-1.5 font-mono text-[10px] text-[#a1a1aa]">{label}</p>
+    <div className="rounded-lg bg-white px-3 py-2 shadow-lg ring-1 ring-zinc-950/[0.06]">
+      <p className="mb-1.5 font-mono text-[10px] text-zinc-400">{label}</p>
       {payload.map((entry) => (
-        <div key={entry.dataKey} className="flex items-center justify-between gap-6 text-[11px]">
+        <div key={entry.dataKey} className="flex items-center justify-between gap-6 text-xs">
           <div className="flex items-center gap-1.5">
             <span
-              className="inline-block h-2 w-2 rounded-full"
+              className="inline-block h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: entry.color }}
             />
-            <span className="text-[#71717a]">
+            <span className="text-zinc-400">
               {entry.dataKey === 'cumulativeSpent'
                 ? 'Spent'
                 : entry.dataKey === 'approved'
@@ -95,7 +94,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
                   : 'Blocked'}
             </span>
           </div>
-          <span className="font-mono font-medium text-[#09090b]">
+          <span className="font-mono font-medium text-zinc-950">
             {entry.dataKey === 'cumulativeSpent'
               ? `$${entry.value.toFixed(2)}`
               : entry.value}
@@ -109,8 +108,8 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 function CustomLegend() {
   const items = [
     { label: 'Cumulative Spent', color: '#09090b' },
-    { label: 'Approved', color: '#059669' },
-    { label: 'Blocked', color: '#ef4444' },
+    { label: 'Approved', color: '#10b981' },
+    { label: 'Blocked', color: '#f87171' },
   ];
 
   return (
@@ -118,10 +117,10 @@ function CustomLegend() {
       {items.map((item) => (
         <div key={item.label} className="flex items-center gap-1.5 text-[10px]">
           <span
-            className="inline-block h-2 w-2 rounded-full"
+            className="inline-block h-1.5 w-1.5 rounded-full"
             style={{ backgroundColor: item.color }}
           />
-          <span className="text-[#a1a1aa]">{item.label}</span>
+          <span className="text-zinc-400">{item.label}</span>
         </div>
       ))}
     </div>
@@ -134,20 +133,20 @@ export function BudgetChart() {
 
   if (chartData.length === 0) {
     return (
-      <Card className="flex h-[300px] flex-col items-center justify-center gap-2 border-[#e4e4e7] bg-white shadow-none">
-        <p className="text-sm text-[#a1a1aa]">No data yet</p>
-      </Card>
+      <div className="flex h-[300px] flex-col items-center justify-center rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
+        <p className="text-sm text-zinc-400">No data yet</p>
+      </div>
     );
   }
 
   return (
-    <Card className="overflow-hidden border-[#e4e4e7] bg-white shadow-none">
+    <div className="overflow-hidden rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
       {/* Header */}
-      <div className="border-b border-[#e4e4e7] px-4 py-3">
-        <h3 className="text-sm font-medium text-[#09090b]">Spending</h3>
+      <div className="px-4 py-3">
+        <h3 className="text-sm font-medium text-zinc-950">Spending</h3>
       </div>
 
-      <div className="p-4">
+      <div className="border-t border-zinc-950/5 p-4">
         <ResponsiveContainer width="100%" height={280}>
           <ComposedChart data={chartData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
             <defs>
@@ -157,20 +156,20 @@ export function BudgetChart() {
               </linearGradient>
             </defs>
             <CartesianGrid
-              strokeDasharray="3 3"
               stroke="#f4f4f5"
+              strokeDasharray="none"
               vertical={false}
             />
             <XAxis
               dataKey="time"
-              tick={{ fill: '#a1a1aa', fontSize: 9 }}
+              tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
               tickLine={false}
-              axisLine={{ stroke: '#e4e4e7' }}
+              axisLine={false}
               interval="preserveStartEnd"
             />
             <YAxis
               yAxisId="left"
-              tick={{ fill: '#a1a1aa', fontSize: 9 }}
+              tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
               tickLine={false}
               axisLine={false}
               tickFormatter={(v: number) => `$${v}`}
@@ -178,7 +177,7 @@ export function BudgetChart() {
             <YAxis
               yAxisId="right"
               orientation="right"
-              tick={{ fill: '#a1a1aa', fontSize: 9 }}
+              tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
@@ -203,7 +202,7 @@ export function BudgetChart() {
             <Bar
               yAxisId="right"
               dataKey="approved"
-              fill="#059669"
+              fill="#10b981"
               opacity={0.7}
               radius={[2, 2, 0, 0]}
               barSize={5}
@@ -211,7 +210,7 @@ export function BudgetChart() {
             <Bar
               yAxisId="right"
               dataKey="blocked"
-              fill="#ef4444"
+              fill="#f87171"
               opacity={0.7}
               radius={[2, 2, 0, 0]}
               barSize={5}
@@ -219,6 +218,6 @@ export function BudgetChart() {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-    </Card>
+    </div>
   );
 }
