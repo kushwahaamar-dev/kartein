@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, Check, Shield } from 'lucide-react';
+import { ArrowRight, ExternalLink, Check } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
+import { KarteinLogo } from '@/components/KarteinLogo';
 import { motion } from 'framer-motion';
 
 /* ─────────────────────────────────────────────────────────────
@@ -504,7 +505,7 @@ export default function LandingPage() {
             href="/"
             className="flex items-center gap-2 transition-opacity duration-150 hover:opacity-70"
           >
-            <Shield className="h-4 w-4 text-zinc-950" strokeWidth={1.8} />
+            <KarteinLogo size={18} />
             <span className="text-[13px] font-semibold text-zinc-950">
               Kartein
             </span>

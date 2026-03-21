@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Shield, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { KarteinLogo } from '@/components/KarteinLogo';
 import { useState } from 'react';
 
 export function Header() {
@@ -15,7 +16,7 @@ export function Header() {
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 lg:px-8">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-70">
-          <Shield className="h-[18px] w-[18px] text-zinc-950" strokeWidth={1.8} />
+          <KarteinLogo size={22} />
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
             Kartein
           </span>
