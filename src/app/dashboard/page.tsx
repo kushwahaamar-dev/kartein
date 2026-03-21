@@ -8,6 +8,7 @@ import { TransactionFeed } from '@/components/dashboard/TransactionFeed';
 import { AgentCard } from '@/components/dashboard/AgentCard';
 import { KillSwitch } from '@/components/dashboard/KillSwitch';
 import { DemoController } from '@/components/dashboard/DemoController';
+import { AgentChat } from '@/components/dashboard/AgentChat';
 import { BudgetChart } from '@/components/dashboard/BudgetChart';
 import { WalletPanel } from '@/components/dashboard/WalletPanel';
 
@@ -37,6 +38,11 @@ export default function DashboardPage() {
         {/* Demo controller */}
         <div className="mb-6">
           <DemoController />
+        </div>
+
+        {/* Agent Terminal — natural language policy tester */}
+        <div className="mb-6">
+          <AgentChat />
         </div>
 
         {/* Two-column layout */}

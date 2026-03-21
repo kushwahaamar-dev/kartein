@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, ExternalLink, Check } from 'lucide-react';
+import { ArrowRight, ExternalLink, Shield, Lock, Users, KeyRound } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { KarteinLogo } from '@/components/KarteinLogo';
 import { motion } from 'framer-motion';
@@ -82,14 +82,6 @@ const LAYERS = [
   },
 ] as const;
 
-const POLICY_CHECKS = [
-  'Transaction amount within limit',
-  'Recipient on whitelist',
-  'Daily budget not exceeded',
-  'Agent is active (not frozen)',
-  'Time window allowed',
-] as const;
-
 /* ─────────────────────────────────────────────────────────────
    PAGE
    ───────────────────────────────────────────────────────────── */
@@ -134,9 +126,7 @@ export default function LandingPage() {
             variants={fadeUp}
             className="mt-8 max-w-xl text-lg leading-relaxed text-zinc-500 [text-wrap:balance]"
           >
-            Kartein sits between your AI agents and your wallet. Every
-            transaction is validated against programmable policies before it
-            reaches the blockchain.
+            Kartein is the programmable trust layer between AI agents and the Solana blockchain. Every payment is validated, every violation is blocked, every action is auditable.
           </motion.p>
 
           {/* Buttons */}
@@ -175,7 +165,9 @@ export default function LandingPage() {
           >
             <span>8 policy checks</span>
             <span>&middot;</span>
-            <span>&lt; 400ms latency</span>
+            <span>Real-time monitoring</span>
+            <span>&middot;</span>
+            <span>On-chain settlement</span>
             <span>&middot;</span>
             <span>Solana devnet</span>
           </motion.div>
@@ -294,6 +286,9 @@ export default function LandingPage() {
               Try the live demo
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+            <p className="mt-3 font-[family-name:var(--font-mono)] text-[11px] text-zinc-400">
+              Includes an agent terminal — type natural language commands and watch the policy engine respond.
+            </p>
           </div>
         </div>
       </motion.section>
@@ -313,111 +308,57 @@ export default function LandingPage() {
             How it works
           </h2>
 
-          <div className="mx-auto mt-16 grid max-w-5xl gap-12 md:grid-cols-3 md:gap-8 lg:gap-16">
-            {/* Step 01 — Agent requests payment */}
-            <div>
-              <p className="font-[family-name:var(--font-mono)] text-sm tabular-nums text-zinc-300">
-                01
-              </p>
-              <h3 className="mt-3 text-base font-semibold text-zinc-950">
-                Agent requests payment
+          <div className="mx-auto mt-16 grid max-w-5xl gap-8 md:grid-cols-2 lg:grid-cols-4">
+            {/* Agents that pay */}
+            <div className="rounded-2xl bg-zinc-50 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950">
+                <Shield className="h-5 w-5 text-white" />
+              </div>
+              <h3 className="mt-5 text-base font-semibold text-zinc-950">
+                Agents that pay
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-                An AI agent encounters a paid API and receives an HTTP 402
-                response. The payment request is intercepted by Kartein.
+                AI agents make autonomous payments via x402. Kartein validates every transaction against programmable policies before it hits the chain.
               </p>
-
-              {/* Mini code block */}
-              <div className="mt-5 rounded-xl bg-zinc-50 p-4">
-                <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-wider text-zinc-400">
-                  HTTP Response
-                </p>
-                <div className="mt-3 space-y-1 font-[family-name:var(--font-mono)] text-xs leading-relaxed">
-                  <p className="text-red-500">HTTP/1.1 402 Payment Required</p>
-                  <p className="text-zinc-400">
-                    X-Payment: <span className="text-zinc-600">solana</span>
-                  </p>
-                  <p className="text-zinc-400">
-                    X-Amount: <span className="text-zinc-600 tabular-nums">2500000</span>
-                  </p>
-                  <p className="text-zinc-400">
-                    X-Recipient: <span className="text-zinc-600">7xKp...mN4q</span>
-                  </p>
-                </div>
-              </div>
             </div>
 
-            {/* Step 02 — Policy engine validates */}
-            <div>
-              <p className="font-[family-name:var(--font-mono)] text-sm tabular-nums text-zinc-300">
-                02
-              </p>
-              <h3 className="mt-3 text-base font-semibold text-zinc-950">
-                Policy engine validates
+            {/* Agents that trust */}
+            <div className="rounded-2xl bg-zinc-50 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950">
+                <Lock className="h-5 w-5 text-white" />
+              </div>
+              <h3 className="mt-5 text-base font-semibold text-zinc-950">
+                Agents that trust
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-                Every transaction runs through programmable policy checks.
-                Amount limits, whitelists, time windows, and budget constraints.
+                Trust is programmable. Per-agent spending limits, recipient whitelists, daily caps, and category restrictions define exactly what each agent can do.
               </p>
-
-              {/* Checklist */}
-              <div className="mt-5 space-y-2.5">
-                {POLICY_CHECKS.map((check) => (
-                  <div key={check} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600">
-                      <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
-                    </span>
-                    <span className="text-sm text-zinc-600">{check}</span>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            {/* Step 03 — Approve or block */}
-            <div>
-              <p className="font-[family-name:var(--font-mono)] text-sm tabular-nums text-zinc-300">
-                03
-              </p>
-              <h3 className="mt-3 text-base font-semibold text-zinc-950">
-                Approve or block
+            {/* Agents that cooperate */}
+            <div className="rounded-2xl bg-zinc-50 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950">
+                <Users className="h-5 w-5 text-white" />
+              </div>
+              <h3 className="mt-5 text-base font-semibold text-zinc-950">
+                Agents that cooperate
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-                Based on policy results, the transaction is approved and settled
-                on-chain, or blocked with a detailed reason logged.
+                Multiple agents share a managed vault with individual budgets. One agent&apos;s limits don&apos;t affect another. Cooperative spending, individual accountability.
               </p>
+            </div>
 
-              {/* Result cards */}
-              <div className="mt-5 space-y-3">
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                    <span className="text-sm font-medium text-zinc-950">
-                      Approved
-                    </span>
-                  </div>
-                  <p className="mt-2 font-[family-name:var(--font-mono)] text-xs text-zinc-500">
-                    research-01 &rarr; openai.api
-                  </p>
-                  <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs tabular-nums text-zinc-400">
-                    $2.50 &middot; 5/5 checks passed
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
-                    <span className="text-sm font-medium text-zinc-950">
-                      Blocked
-                    </span>
-                  </div>
-                  <p className="mt-2 font-[family-name:var(--font-mono)] text-xs text-zinc-500">
-                    trading-bot &rarr; unknown.endpoint
-                  </p>
-                  <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs tabular-nums text-zinc-400">
-                    $450.00 &middot; Exceeds per-tx limit
-                  </p>
-                </div>
+            {/* Agents that keep secrets */}
+            <div className="rounded-2xl bg-zinc-50 p-6">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950">
+                <KeyRound className="h-5 w-5 text-white" />
               </div>
+              <h3 className="mt-5 text-base font-semibold text-zinc-950">
+                Agents that keep secrets
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-500">
+                Agent wallet keys are isolated and never exposed. Policy rules act as access control — agents can only spend within their defined boundaries.
+              </p>
             </div>
           </div>
         </div>
@@ -475,11 +416,10 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-md text-center">
           <h2 className="font-[family-name:var(--font-serif)] text-2xl italic tracking-tight text-zinc-950 sm:text-3xl [text-wrap:balance]">
-            Ready to take control?
+            Agents that pay. Under your control.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-zinc-500">
-            Start monitoring your AI agents on Solana devnet. No wallet
-            required.
+            Deploy AI agents with programmable spending boundaries. No wallet required to try the demo.
           </p>
           <div className="mt-8">
             <Link href="/dashboard">
