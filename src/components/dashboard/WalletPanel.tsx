@@ -37,7 +37,7 @@ export function WalletPanel() {
       setBalance(bal);
     } catch (err) {
       setError('Failed to fetch balance');
-      console.error(err);
+      void err;
     } finally {
       setLoading(false);
     }
@@ -57,7 +57,7 @@ export function WalletPanel() {
       await refreshBalance();
     } catch (err) {
       setError('Airdrop failed. You may be rate-limited — try again in a few seconds.');
-      console.error(err);
+      void err;
     } finally {
       setAirdropping(false);
     }
