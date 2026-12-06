@@ -6,7 +6,8 @@ export type PolicyViolation =
   | 'unauthorized_recipient'
   | 'time_restriction'
   | 'agent_frozen'
-  | 'category_limit';
+  | 'category_limit'
+  | 'invalid_amount';
 
 export interface Policy {
   id: string;

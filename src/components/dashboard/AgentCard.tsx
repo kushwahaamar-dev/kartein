@@ -2,11 +2,7 @@
 
 import { useStore } from '@/lib/store';
 import type { Agent } from '@/lib/types';
-
-function truncateAddress(address: string): string {
-  if (address.length <= 14) return address;
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
+import { truncateAddress } from '@/lib/utils';
 
 interface AgentCardProps {
   agent: Agent;

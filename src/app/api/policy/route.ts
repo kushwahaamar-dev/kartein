@@ -19,9 +19,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json(
-        { error: 'Amount must be positive' },
+        { error: 'Amount must be a finite positive number' },
         { status: 400 }
       );
     }

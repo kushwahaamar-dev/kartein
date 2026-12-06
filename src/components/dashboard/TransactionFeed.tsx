@@ -5,6 +5,7 @@ import { ExternalLink } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useStore } from '@/lib/store';
 import type { Transaction } from '@/lib/types';
+import { truncateAddress } from '@/lib/utils';
 
 function formatRelativeTime(timestamp: string): string {
   const now = Date.now();
@@ -19,11 +20,6 @@ function formatRelativeTime(timestamp: string): string {
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h`;
   return `${Math.floor(hours / 24)}d`;
-}
-
-function truncateAddress(address: string): string {
-  if (address.length <= 12) return address;
-  return `${address.slice(0, 4)}..${address.slice(-4)}`;
 }
 
 function truncateSignature(sig: string): string {

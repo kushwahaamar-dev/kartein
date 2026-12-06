@@ -11,11 +11,7 @@ import {
   getLocusBalance,
   getBaseScanAddressUrl,
 } from '@/lib/locus';
-
-function truncateAddress(addr: string, chars = 6): string {
-  if (addr.length <= chars * 2 + 2) return addr;
-  return `${addr.slice(0, chars + 2)}...${addr.slice(-chars)}`;
-}
+import { truncateAddress } from '@/lib/utils';
 
 export function BaseWallet() {
   const [connected, setConnected] = useState(false);

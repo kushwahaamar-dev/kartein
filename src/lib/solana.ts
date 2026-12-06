@@ -10,6 +10,7 @@ import {
   SystemProgram,
   sendAndConfirmTransaction,
 } from '@solana/web3.js';
+export { truncateAddress } from './utils';
 
 // Devnet connection
 const DEVNET_URL = clusterApiUrl('devnet');
@@ -46,11 +47,6 @@ export function clearKeypair(): void {
   if (typeof window !== 'undefined') {
     localStorage.removeItem(STORAGE_KEY);
   }
-}
-
-export function truncateAddress(address: string, chars = 4): string {
-  if (address.length <= chars * 2 + 3) return address;
-  return `${address.slice(0, chars)}...${address.slice(-chars)}`;
 }
 
 // SOL operations

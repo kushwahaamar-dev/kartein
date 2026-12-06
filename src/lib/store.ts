@@ -1,24 +1,35 @@
 'use client';
 
 import { create } from 'zustand';
-import { Agent, Transaction, VaultStats } from './types';
-import { checkPolicy } from './policy-engine';
+import { Agent, PolicyCheckResult, Transaction, VaultStats } from './types';
+import { checkPolicy, computeVaultStats } from './policy-engine';
 import { v4 as uuidv4 } from 'uuid';
-import { getOrCreateKeypair, transferSol, getExplorerTxUrl } from './solana';
+import { getOrCreateKeypair, transferSol } from './solana';
 
 // Demo data — realistic AI agent payment recipients
-const DEMO_RECIPIENTS = [
+export const DEMO_RECIPIENTS = [
   { address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', label: 'OpenAI API' },
   { address: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', label: 'Anthropic API' },
   { address: '3Kh9aCNfNiyUriJkFE2dZWpQ1QgP5xkMxgS5th1Cv4rH', label: 'Pinecone DB' },
   { address: '5ZWj7a1f8tWkjBESHKgrLmXshuXxqeY9SYcfbshpAqPG', label: 'AWS Compute' },
   { address: 'DRpbCBMxVnDK7maPM5tGv6MvB3v1sRMC86PZ8okm21hy', label: 'Replicate API' },
   { address: 'HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH', label: 'Unknown Wallet' },
-];
+] as const;
 
 const DEMO_CATEGORIES = ['compute', 'api', 'data', 'services', 'infrastructure', 'suspicious'];
+const BASE58_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789';
+
+function randomBase58Signature(): string {
+  let out = '';
+  for (let i = 0; i < 88; i++) {
+    out += BASE58_ALPHABET[Math.floor(Math.random() * 58)];
+  }
+  return out;
+}
 
 function createDemoAgents(): Agent[] {
+  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date().toISOString();
   return [
     {
       id: 'agent-1',
@@ -28,7 +39,7 @@ function createDemoAgents(): Agent[] {
       budget: 100,
       spent: 0,
       dailySpent: 0,
-      lastResetDate: new Date().toISOString().split('T')[0],
+      lastResetDate: today,
       status: 'active',
       policy: {
         id: 'policy-1',
@@ -39,7 +50,7 @@ function createDemoAgents(): Agent[] {
         categoryLimits: { suspicious: 0, compute: 30 },
         timeRestrictions: { enabled: false, allowedHoursStart: 0, allowedHoursEnd: 24, timezone: 'UTC' },
       },
-      createdAt: new Date().toISOString(),
+      createdAt: now,
       transactionCount: 0,
       blockedCount: 0,
     },
@@ -51,7 +62,7 @@ function createDemoAgents(): Agent[] {
       budget: 500,
       spent: 0,
       dailySpent: 0,
-      lastResetDate: new Date().toISOString().split('T')[0],
+      lastResetDate: today,
       status: 'active',
       policy: {
         id: 'policy-2',
@@ -62,7 +73,7 @@ function createDemoAgents(): Agent[] {
         categoryLimits: { suspicious: 0 },
         timeRestrictions: { enabled: true, allowedHoursStart: 6, allowedHoursEnd: 22, timezone: 'UTC' },
       },
-      createdAt: new Date().toISOString(),
+      createdAt: now,
       transactionCount: 0,
       blockedCount: 0,
     },
@@ -74,7 +85,7 @@ function createDemoAgents(): Agent[] {
       budget: 25,
       spent: 0,
       dailySpent: 0,
-      lastResetDate: new Date().toISOString().split('T')[0],
+      lastResetDate: today,
       status: 'active',
       policy: {
         id: 'policy-3',
@@ -85,7 +96,7 @@ function createDemoAgents(): Agent[] {
         categoryLimits: { suspicious: 0 },
         timeRestrictions: { enabled: false, allowedHoursStart: 0, allowedHoursEnd: 24, timezone: 'UTC' },
       },
-      createdAt: new Date().toISOString(),
+      createdAt: now,
       transactionCount: 0,
       blockedCount: 0,
     },
@@ -97,12 +108,12 @@ function createDemoAgents(): Agent[] {
 interface DemoStep {
   agentId: string;
   amount: number;
-  recipientIndex: number; // index into DEMO_RECIPIENTS
+  recipientIndex: number;
   category: string;
   delayMs: number;
-  narration: string; // what this step demonstrates
-  action?: 'freeze' | 'unfreeze'; // optional agent action before the tx
-  actionTarget?: string; // agentId to freeze/unfreeze
+  narration: string;
+  action?: 'freeze' | 'unfreeze';
+  actionTarget?: string;
 }
 
 const GUIDED_DEMO_SCRIPT: DemoStep[] = [
@@ -131,6 +142,11 @@ const GUIDED_DEMO_SCRIPT: DemoStep[] = [
   { agentId: 'agent-3', amount: 0.50, recipientIndex: 0, category: 'api', delayMs: 2000, narration: 'Content curator calls OpenAI' },
 ];
 
+interface SubmitTxOptions {
+  settleOnChain?: boolean;
+  metadata?: Record<string, unknown>;
+}
+
 interface StoreState {
   // Data
   agents: Agent[];
@@ -158,6 +174,13 @@ interface StoreState {
   startDemo: () => void;
   stopDemo: () => void;
   setDemoSpeed: (speed: number) => void;
+  submitTransaction: (
+    agentId: string,
+    amount: number,
+    recipient: { address: string; label: string },
+    category: string,
+    options?: SubmitTxOptions,
+  ) => PolicyCheckResult | null;
   simulateTransaction: () => void;
   startGuidedDemo: () => void;
   stopGuidedDemo: () => void;
@@ -177,26 +200,7 @@ export const useStore = create<StoreState>((set, get) => ({
 
   getStats: () => {
     const { agents, transactions } = get();
-    const today = new Date().toISOString().split('T')[0];
-    const todayTxs = transactions.filter(t => t.timestamp.startsWith(today));
-    const totalSpent = agents.reduce((sum, a) => sum + a.spent, 0);
-    const totalBudget = agents.reduce((sum, a) => sum + a.budget, 0);
-    const activeAgents = agents.filter(a => a.status === 'active').length;
-    const frozenAgents = agents.filter(a => a.status === 'frozen').length;
-    const approvedToday = todayTxs.filter(t => t.status === 'approved').length;
-    const blockedToday = todayTxs.filter(t => t.status === 'blocked').length;
-    const totalToday = approvedToday + blockedToday;
-
-    return {
-      totalDeposited: totalBudget,
-      totalSpent,
-      totalBlocked: transactions.filter(t => t.status === 'blocked').length,
-      activeAgents,
-      frozenAgents,
-      transactionsToday: totalToday,
-      blockedToday,
-      approvalRate: totalToday > 0 ? (approvedToday / totalToday) * 100 : 100,
-    };
+    return computeVaultStats(agents, transactions);
   },
 
   freezeAgent: (agentId: string) => {
@@ -279,78 +283,30 @@ export const useStore = create<StoreState>((set, get) => ({
     }
   },
 
-  simulateTransaction: () => {
-    const { agents } = get();
-    const activeAgents = agents.filter(a => a.status !== 'paused');
-    if (activeAgents.length === 0) return;
+  submitTransaction: (agentId, amount, recipient, category, options = {}) => {
+    const agent = get().agents.find(a => a.id === agentId);
+    if (!agent) return null;
 
-    const agent = activeAgents[Math.floor(Math.random() * activeAgents.length)];
-
-    // Generate somewhat realistic amounts with occasional policy violations
-    const shouldTryViolation = Math.random() < 0.3;
-    let amount: number;
-    let recipientInfo: typeof DEMO_RECIPIENTS[number];
-    let category: string;
-
-    if (shouldTryViolation) {
-      const violationType = Math.floor(Math.random() * 4);
-      switch (violationType) {
-        case 0: // Exceed per-tx limit
-          amount = agent.policy.maxPerTransaction + Math.random() * 500;
-          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
-          category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
-          break;
-        case 1: // Unknown recipient
-          amount = Math.random() * 50 + 5;
-          recipientInfo = DEMO_RECIPIENTS[5]; // Unknown / blocked
-          category = 'suspicious';
-          break;
-        case 2: // Large amount near daily cap
-          amount = agent.policy.dailyCap * 0.8;
-          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
-          category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
-          break;
-        default: // Category violation
-          amount = Math.random() * 30 + 5;
-          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
-          category = 'suspicious';
-          break;
-      }
-    } else {
-      amount = Math.random() * (agent.policy.maxPerTransaction * 0.5) + 1;
-      recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
-      category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
-    }
-
-    amount = Math.round(amount * 100) / 100;
-
-    const result = checkPolicy(agent, amount, recipientInfo.address, category);
-
-    // Generate a placeholder signature for immediate UI feedback
-    const placeholderSig = result.approved
-      ? Array.from({ length: 88 }, () =>
-          'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]
-        ).join('')
-      : undefined;
-
+    const result = checkPolicy(agent, amount, recipient.address, category);
     const tx: Transaction = {
       id: uuidv4(),
       agentId: agent.id,
       agentName: agent.name,
       amount,
-      recipient: recipientInfo.address,
-      recipientLabel: recipientInfo.label,
+      recipient: recipient.address,
+      recipientLabel: recipient.label,
       category,
       status: result.approved ? 'approved' : 'blocked',
       violation: result.violation,
       violationMessage: result.approved ? undefined : result.message,
       timestamp: new Date().toISOString(),
-      txSignature: placeholderSig,
+      txSignature: result.approved ? randomBase58Signature() : undefined,
       x402RequestId: uuidv4(),
-      metadata: result.approved ? { onChain: undefined } : undefined, // pending settlement
+      metadata: result.approved
+        ? { onChain: undefined, ...options.metadata }
+        : options.metadata,
     };
 
-    // Add transaction to state immediately for UI responsiveness
     set(state => ({
       transactions: [tx, ...state.transactions],
       agents: state.agents.map(a => {
@@ -362,18 +318,16 @@ export const useStore = create<StoreState>((set, get) => ({
             dailySpent: Math.round((a.dailySpent + amount) * 100) / 100,
             transactionCount: a.transactionCount + 1,
           };
-        } else {
-          return {
-            ...a,
-            transactionCount: a.transactionCount + 1,
-            blockedCount: a.blockedCount + 1,
-          };
         }
+        return {
+          ...a,
+          transactionCount: a.transactionCount + 1,
+          blockedCount: a.blockedCount + 1,
+        };
       }),
     }));
 
-    // Attempt real on-chain transfer in background for approved transactions
-    if (result.approved) {
+    if (result.approved && options.settleOnChain) {
       (async () => {
         try {
           if (typeof window === 'undefined') return;
@@ -404,17 +358,61 @@ export const useStore = create<StoreState>((set, get) => ({
         }
       })();
     }
+
+    return result;
+  },
+
+  simulateTransaction: () => {
+    const { agents, submitTransaction } = get();
+    const activeAgents = agents.filter(a => a.status !== 'paused');
+    if (activeAgents.length === 0) return;
+
+    const agent = activeAgents[Math.floor(Math.random() * activeAgents.length)];
+    const shouldTryViolation = Math.random() < 0.3;
+    let amount: number;
+    let recipientInfo: (typeof DEMO_RECIPIENTS)[number];
+    let category: string;
+
+    if (shouldTryViolation) {
+      const violationType = Math.floor(Math.random() * 4);
+      switch (violationType) {
+        case 0:
+          amount = agent.policy.maxPerTransaction + Math.random() * 500;
+          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
+          category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
+          break;
+        case 1:
+          amount = Math.random() * 50 + 5;
+          recipientInfo = DEMO_RECIPIENTS[5];
+          category = 'suspicious';
+          break;
+        case 2:
+          amount = agent.policy.dailyCap * 0.8;
+          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
+          category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
+          break;
+        default:
+          amount = Math.random() * 30 + 5;
+          recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
+          category = 'suspicious';
+          break;
+      }
+    } else {
+      amount = Math.random() * (agent.policy.maxPerTransaction * 0.5) + 1;
+      recipientInfo = DEMO_RECIPIENTS[Math.floor(Math.random() * 5)];
+      category = DEMO_CATEGORIES[Math.floor(Math.random() * 4)];
+    }
+
+    amount = Math.round(amount * 100) / 100;
+    submitTransaction(agent.id, amount, recipientInfo, category, { settleOnChain: true });
   },
 
   // ── Guided Demo ──
   startGuidedDemo: () => {
     const state = get();
-    // Stop any running random demo
     if (state.demoRunning) state.stopDemo();
-    // Reset everything
     state.resetAll();
     set({ guidedDemoRunning: true, guidedDemoStep: 0, guidedDemoNarration: '' });
-    // Start the first step after a short delay
     setTimeout(() => get().executeGuidedStep(0), 500);
   },
 
@@ -431,90 +429,21 @@ export const useStore = create<StoreState>((set, get) => ({
     }
 
     const step = GUIDED_DEMO_SCRIPT[stepIndex];
-    const { agents } = get();
-
-    // Execute pre-step action (freeze/unfreeze)
     if (step.action === 'freeze' && step.actionTarget) {
       get().freezeAgent(step.actionTarget);
     } else if (step.action === 'unfreeze' && step.actionTarget) {
       get().unfreezeAgent(step.actionTarget);
     }
 
-    // Get the agent (re-read after potential freeze)
-    const agent = get().agents.find(a => a.id === step.agentId);
-    if (!agent) return;
-
-    const recipientInfo = DEMO_RECIPIENTS[step.recipientIndex];
-
-    // Update narration
     set({ guidedDemoStep: stepIndex, guidedDemoNarration: step.narration });
+    get().submitTransaction(
+      step.agentId,
+      step.amount,
+      DEMO_RECIPIENTS[step.recipientIndex],
+      step.category,
+      { settleOnChain: true },
+    );
 
-    // Run through the policy engine (same as simulateTransaction but with scripted data)
-    const result = checkPolicy(agent, step.amount, recipientInfo.address, step.category);
-
-    const placeholderSig = result.approved
-      ? Array.from({ length: 88 }, () =>
-          'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]
-        ).join('')
-      : undefined;
-
-    const tx: Transaction = {
-      id: uuidv4(),
-      agentId: agent.id,
-      agentName: agent.name,
-      amount: step.amount,
-      recipient: recipientInfo.address,
-      recipientLabel: recipientInfo.label,
-      category: step.category,
-      status: result.approved ? 'approved' : 'blocked',
-      violation: result.violation,
-      violationMessage: result.approved ? undefined : result.message,
-      timestamp: new Date().toISOString(),
-      txSignature: placeholderSig,
-      x402RequestId: uuidv4(),
-      metadata: result.approved ? { onChain: undefined } : undefined,
-    };
-
-    set(state => ({
-      transactions: [tx, ...state.transactions],
-      agents: state.agents.map(a => {
-        if (a.id !== agent.id) return a;
-        if (result.approved) {
-          return {
-            ...a,
-            spent: Math.round((a.spent + step.amount) * 100) / 100,
-            dailySpent: Math.round((a.dailySpent + step.amount) * 100) / 100,
-            transactionCount: a.transactionCount + 1,
-          };
-        } else {
-          return { ...a, transactionCount: a.transactionCount + 1, blockedCount: a.blockedCount + 1 };
-        }
-      }),
-    }));
-
-    // Attempt real on-chain settlement for approved
-    if (result.approved) {
-      (async () => {
-        try {
-          if (typeof window === 'undefined') return;
-          const keypair = getOrCreateKeypair();
-          const realSig = await transferSol(keypair, keypair.publicKey.toBase58(), 0.000001);
-          set(state => ({
-            transactions: state.transactions.map(t =>
-              t.id === tx.id ? { ...t, txSignature: realSig, metadata: { ...t.metadata, onChain: true } } : t
-            ),
-          }));
-        } catch {
-          set(state => ({
-            transactions: state.transactions.map(t =>
-              t.id === tx.id ? { ...t, metadata: { ...t.metadata, onChain: false, settlementError: 'No SOL balance' } } : t
-            ),
-          }));
-        }
-      })();
-    }
-
-    // Schedule next step
     const nextIndex = stepIndex + 1;
     if (nextIndex < GUIDED_DEMO_SCRIPT.length) {
       const timeoutId = setTimeout(() => {
@@ -524,7 +453,6 @@ export const useStore = create<StoreState>((set, get) => ({
       }, GUIDED_DEMO_SCRIPT[nextIndex].delayMs);
       set({ guidedDemoTimeoutId: timeoutId });
     } else {
-      // Final step complete
       setTimeout(() => {
         set({ guidedDemoRunning: false, guidedDemoNarration: 'Demo complete — all 8 policy checks demonstrated.' });
       }, 2000);

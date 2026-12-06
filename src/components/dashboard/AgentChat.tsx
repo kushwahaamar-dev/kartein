@@ -2,20 +2,8 @@
 
 import { useState, useCallback } from 'react';
 import { Terminal, Send, ChevronDown, Check, ShieldAlert, Zap } from 'lucide-react';
-import { useStore } from '@/lib/store';
-import { checkPolicy } from '@/lib/policy-engine';
+import { DEMO_RECIPIENTS, useStore } from '@/lib/store';
 import type { PolicyCheckResult } from '@/lib/types';
-import { v4 as uuidv4 } from 'uuid';
-
-// Mirror of DEMO_RECIPIENTS from store — keep in sync
-const DEMO_RECIPIENTS = [
-  { address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU', label: 'OpenAI API' },
-  { address: '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM', label: 'Anthropic API' },
-  { address: '3Kh9aCNfNiyUriJkFE2dZWpQ1QgP5xkMxgS5th1Cv4rH', label: 'Pinecone DB' },
-  { address: '5ZWj7a1f8tWkjBESHKgrLmXshuXxqeY9SYcfbshpAqPG', label: 'AWS Compute' },
-  { address: 'DRpbCBMxVnDK7maPM5tGv6MvB3v1sRMC86PZ8okm21hy', label: 'Replicate API' },
-  { address: 'HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH', label: 'Unknown Wallet' },
-];
 
 const EXAMPLE_COMMANDS = [
   { label: 'Buy $5 API from OpenAI', command: 'Buy $5 of API calls from OpenAI' },
@@ -61,6 +49,7 @@ function violationLabel(violation: string): string {
     case 'time_restriction': return 'Time Restriction';
     case 'agent_frozen': return 'Agent Frozen';
     case 'category_limit': return 'Category Limit';
+    case 'invalid_amount': return 'Invalid Amount';
     default: return violation;
   }
 }
@@ -119,7 +108,15 @@ export function AgentChat() {
       setIsProcessing(true);
 
       const recipientInfo = DEMO_RECIPIENTS[parsed.recipientIndex];
-      const policyResult = checkPolicy(selectedAgent, parsed.amount, recipientInfo.address, parsed.category);
+      const policyResult = useStore
+        .getState()
+        .submitTransaction(selectedAgent.id, parsed.amount, recipientInfo, parsed.category, {
+          metadata: { source: 'agent-chat' },
+        });
+      if (!policyResult) {
+        setIsProcessing(false);
+        return;
+      }
 
       const chatResult: ChatResult = {
         input: commandText,
@@ -130,73 +127,6 @@ export function AgentChat() {
         result: policyResult,
         timestamp: new Date().toISOString(),
       };
-
-      // If approved, add to the global transaction feed
-      if (policyResult.approved) {
-        const placeholderSig = Array.from({ length: 88 }, () =>
-          'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789'[Math.floor(Math.random() * 58)]
-        ).join('');
-
-        const tx = {
-          id: uuidv4(),
-          agentId: selectedAgent.id,
-          agentName: selectedAgent.name,
-          amount: parsed.amount,
-          recipient: recipientInfo.address,
-          recipientLabel: recipientInfo.label,
-          category: parsed.category,
-          status: 'approved' as const,
-          violation: undefined,
-          violationMessage: undefined,
-          timestamp: new Date().toISOString(),
-          txSignature: placeholderSig,
-          x402RequestId: uuidv4(),
-          metadata: { onChain: undefined, source: 'agent-chat' },
-        };
-
-        useStore.setState((state) => ({
-          transactions: [tx, ...state.transactions],
-          agents: state.agents.map((a) => {
-            if (a.id !== selectedAgent.id) return a;
-            return {
-              ...a,
-              spent: Math.round((a.spent + parsed.amount) * 100) / 100,
-              dailySpent: Math.round((a.dailySpent + parsed.amount) * 100) / 100,
-              transactionCount: a.transactionCount + 1,
-            };
-          }),
-        }));
-      } else {
-        // Blocked: still track it
-        const tx = {
-          id: uuidv4(),
-          agentId: selectedAgent.id,
-          agentName: selectedAgent.name,
-          amount: parsed.amount,
-          recipient: recipientInfo.address,
-          recipientLabel: recipientInfo.label,
-          category: parsed.category,
-          status: 'blocked' as const,
-          violation: policyResult.violation,
-          violationMessage: policyResult.message,
-          timestamp: new Date().toISOString(),
-          txSignature: undefined,
-          x402RequestId: uuidv4(),
-          metadata: { source: 'agent-chat' },
-        };
-
-        useStore.setState((state) => ({
-          transactions: [tx, ...state.transactions],
-          agents: state.agents.map((a) => {
-            if (a.id !== selectedAgent.id) return a;
-            return {
-              ...a,
-              transactionCount: a.transactionCount + 1,
-              blockedCount: a.blockedCount + 1,
-            };
-          }),
-        }));
-      }
 
       // Brief visual delay for processing feel
       setTimeout(() => {
