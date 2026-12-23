@@ -139,6 +139,17 @@ This project targets:
 - **Agents That Cooperate** — shared vault, individual budgets
 - **Agents That Keep Secrets** — key isolation, policy-as-access-control
 
+## Running the checks
+
+```bash
+npm install
+npm test
+pip install z3-solver
+python verify/invariants.py
+```
+
+`verify/invariants.py` uses the Z3 solver to check the core logic.
+
 ## License
 
 MIT
