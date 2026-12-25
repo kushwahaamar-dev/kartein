@@ -19,7 +19,7 @@ function parseCommand(input: string): { amount: number; recipientIndex: number; 
 
   // Prefer a $-prefixed amount; otherwise a standalone number, so "gpt-4" isn't read as 4.
   const amountMatch =
-    lower.match(/\$(\d+(?:\.\d+)?)/) ?? lower.match(/(?<![\w.-])(\d+(?:\.\d+)?)(?![\d-])/);
+    lower.match(/\$(\d*\.?\d+)/) ?? lower.match(/(?<![\w.-])(\d*\.?\d+)(?![\d-])/);
   const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
   if (!amount || amount <= 0) return null;
 
