@@ -115,12 +115,6 @@ async function confirmOtp(pendingId, code) {
 
 // ── Step 3: Submit project ──
 async function submit(key, walletAddress) {
-  // Get team info
-  console.log('\n  Fetching team info...');
-  const meRes = await fetch(`${BASE}/register/verify/status`, {
-    headers: { Authorization: `Bearer ${key}` },
-  });
-
   // Get tracks
   console.log('  Fetching available tracks...');
   const catalog = await api('/catalog?page=1&limit=50');

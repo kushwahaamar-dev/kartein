@@ -22,10 +22,6 @@ function formatRelativeTime(timestamp: string): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
-function truncateSignature(sig: string): string {
-  return `${sig.slice(0, 8)}...${sig.slice(-4)}`;
-}
-
 function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) {
   const [relativeTime, setRelativeTime] = useState(formatRelativeTime(tx.timestamp));
 
@@ -105,7 +101,7 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-mono text-xs text-zinc-400 underline-offset-2 transition-colors hover:text-zinc-600"
                 >
-                  {truncateSignature(tx.txSignature)}
+                  {truncateAddress(tx.txSignature, 8, 4)}
                   <ExternalLink className="h-2.5 w-2.5" />
                 </a>
                 {tx.metadata?.onChain === true && (

@@ -70,21 +70,6 @@ export interface PolicyCheckResult {
   };
 }
 
-export interface DemoScenario {
-  id: string;
-  name: string;
-  description: string;
-  transactions: Array<{
-    amount: number;
-    recipient: string;
-    recipientLabel: string;
-    category: string;
-    delayMs: number;
-    shouldBlock: boolean;
-    blockReason?: string;
-  }>;
-}
-
 export interface VaultStats {
   totalDeposited: number;
   totalSpent: number;

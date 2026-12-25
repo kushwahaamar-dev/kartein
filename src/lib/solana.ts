@@ -43,12 +43,6 @@ export function getOrCreateKeypair(): Keypair {
   return keypair;
 }
 
-export function clearKeypair(): void {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem(STORAGE_KEY);
-  }
-}
-
 // SOL operations
 export async function requestAirdrop(publicKey: PublicKey, solAmount: number = 1): Promise<string> {
   const connection = getConnection();
@@ -90,10 +84,6 @@ export async function transferSol(
 }
 
 // Explorer URLs
-export function getExplorerTxUrl(signature: string): string {
-  return `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
-}
-
 export function getExplorerAddressUrl(address: string): string {
   return `https://explorer.solana.com/address/${address}?cluster=devnet`;
 }

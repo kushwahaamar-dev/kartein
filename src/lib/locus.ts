@@ -44,34 +44,6 @@ export async function getLocusBalance(): Promise<{ balance: string; address: str
   return res.json();
 }
 
-// Send USDC payment on Base
-export async function sendLocusPayment(to: string, amount: string, note?: string): Promise<{ txHash: string }> {
-  const res = await locusRequest('/pay/send', {
-    method: 'POST',
-    body: JSON.stringify({ to, amount, note }),
-  });
-  if (!res.ok) throw new Error('Payment failed');
-  return res.json();
-}
-
-// Get transaction history
-export async function getLocusTransactions(): Promise<unknown[]> {
-  const res = await locusRequest('/pay/transactions');
-  if (!res.ok) throw new Error('Failed to fetch transactions');
-  const data = await res.json();
-  return data.transactions || [];
-}
-
-// Call a wrapped API (pay-per-use)
-export async function callWrappedApi(provider: string, endpoint: string, body: Record<string, unknown>): Promise<unknown> {
-  const res = await locusRequest(`/wrapped/${provider}/${endpoint}`, {
-    method: 'POST',
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Wrapped API call failed: ${provider}/${endpoint}`);
-  return res.json();
-}
-
 // Base chain constants
 export const BASE_CHAIN = {
   id: 8453,
@@ -81,10 +53,6 @@ export const BASE_CHAIN = {
   usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   usdcDecimals: 6,
 };
-
-export function getBaseScanTxUrl(hash: string): string {
-  return `${BASE_CHAIN.explorer}/tx/${hash}`;
-}
 
 export function getBaseScanAddressUrl(address: string): string {
   return `${BASE_CHAIN.explorer}/address/${address}`;

@@ -1,17 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { useStore } from '@/lib/store';
 
 export function StatsOverview() {
   const agents = useStore((s) => s.agents);
   const transactions = useStore((s) => s.transactions);
   const getStats = useStore((s) => s.getStats);
-  const [stats, setStats] = useState(getStats());
-
-  useEffect(() => {
-    setStats(getStats());
-  }, [agents, transactions, getStats]);
+  const stats = useMemo(() => getStats(), [agents, transactions, getStats]);
 
   const budgetPct =
     stats.totalDeposited > 0

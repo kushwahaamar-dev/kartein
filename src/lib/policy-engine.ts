@@ -1,4 +1,4 @@
-import type { Agent, PolicyCheckResult, PolicyViolation, Transaction, VaultStats } from './types';
+import type { Agent, PolicyCheckResult, Transaction, VaultStats } from './types';
 
 // Cache Set lookups for large recipient lists keyed by array reference.
 // Invalidates automatically if array length changes via in-place push/pop.
@@ -169,30 +169,6 @@ export function checkPolicy(
     message: `Transaction approved. $${amount.toFixed(2)} within all policy limits.`,
     details,
   };
-}
-
-export function getViolationSeverity(violation: PolicyViolation): 'low' | 'medium' | 'high' | 'critical' {
-  switch (violation) {
-    case 'agent_frozen': return 'critical';
-    case 'unauthorized_recipient': return 'high';
-    case 'invalid_amount': return 'high';
-    case 'daily_cap_exceeded': return 'medium';
-    case 'max_per_transaction': return 'medium';
-    case 'category_limit': return 'low';
-    case 'time_restriction': return 'low';
-    default: return 'medium';
-  }
-}
-
-export function getViolationColor(violation?: PolicyViolation): string {
-  if (!violation) return 'text-emerald-400';
-  switch (getViolationSeverity(violation)) {
-    case 'critical': return 'text-red-500';
-    case 'high': return 'text-orange-500';
-    case 'medium': return 'text-yellow-500';
-    case 'low': return 'text-blue-400';
-    default: return 'text-gray-400';
-  }
 }
 
 export function computeVaultStats(
