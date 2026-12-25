@@ -188,7 +188,11 @@ describe('Property-Based & Bug-History Tests', () => {
         timezone: 'UTC',
       };
 
-      const expected = start <= end ? hour >= start && hour < end : hour >= start || hour < end;
+      // Independent oracle: the window is `length` consecutive hours from start, wrapping at midnight.
+      const length = end >= start ? end - start : 24 - start + end;
+      const allowedHours = new Set<number>();
+      for (let i = 0; i < length; i++) allowedHours.add((start + i) % 24);
+      const expected = allowedHours.has(hour);
       const res = checkPolicy(agent, 1, ADDR_POOL[0], 'api', hour);
       expect(res.approved).toBe(expected);
       if (!expected) expect(res.violation).toBe('time_restriction');

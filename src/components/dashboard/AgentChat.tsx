@@ -17,7 +17,9 @@ const EXAMPLE_COMMANDS = [
 function parseCommand(input: string): { amount: number; recipientIndex: number; category: string } | null {
   const lower = input.toLowerCase();
 
-  const amountMatch = lower.match(/\$?([\d.]+)/);
+  // Prefer a $-prefixed amount; otherwise a standalone number, so "gpt-4" isn't read as 4.
+  const amountMatch =
+    lower.match(/\$(\d+(?:\.\d+)?)/) ?? lower.match(/(?<![\w.-])(\d+(?:\.\d+)?)(?![\w.-])/);
   const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
   if (!amount || amount <= 0) return null;
 
@@ -43,6 +45,7 @@ function violationLabel(violation: string): string {
   switch (violation) {
     case 'max_per_transaction': return 'Per-TX Limit';
     case 'daily_cap_exceeded': return 'Daily Cap';
+    case 'budget_exceeded': return 'Total Budget';
     case 'unauthorized_recipient': return 'Unauthorized Recipient';
     case 'time_restriction': return 'Time Restriction';
     case 'agent_frozen': return 'Agent Frozen';
@@ -307,6 +310,7 @@ export function AgentChat() {
                   <Detail
                     label="Remaining"
                     value={`$${r.result.details.remainingBudget.toFixed(2)}`}
+                    highlight={r.result.violation === 'budget_exceeded'}
                   />
                 </div>
 

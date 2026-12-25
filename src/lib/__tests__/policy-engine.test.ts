@@ -106,6 +106,7 @@ describe('Policy Engine', () => {
       const agent = createTestAgent({ spent: 950, budget: 1000 });
       const result = checkPolicy(agent, 60, VALID_RECIPIENT, 'api');
       expect(result.approved).toBe(false);
+      expect(result.violation).toBe('budget_exceeded');
     });
 
     it('allows when within total budget', () => {
@@ -198,8 +199,8 @@ describe('Policy Engine', () => {
     // We test the structure is correct and the check runs.
     it('enforces time restrictions when enabled', () => {
       const agent = createTestAgent();
-      // Use local hours since the engine uses new Date().getHours() (local time)
-      const currentHour = new Date().getHours();
+      // The engine reads the hour in the policy timezone (UTC here)
+      const currentHour = new Date().getUTCHours();
       // Set a window that excludes the current hour
       agent.policy.timeRestrictions = {
         enabled: true,
@@ -210,6 +211,31 @@ describe('Policy Engine', () => {
       const result = checkPolicy(agent, 5, VALID_RECIPIENT, 'api');
       expect(result.approved).toBe(false);
       expect(result.violation).toBe('time_restriction');
+    });
+
+    it('evaluates the window in the policy timezone, not the local one', () => {
+      const agent = createTestAgent();
+      const tokyoHour = Number(
+        new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Tokyo' }).format(new Date()),
+      );
+      const window = (start: number, end: number) => ({
+        enabled: true,
+        allowedHoursStart: start,
+        allowedHoursEnd: end,
+        timezone: 'Asia/Tokyo',
+      });
+      agent.policy.timeRestrictions = window(tokyoHour, (tokyoHour + 1) % 24);
+      const inside = checkPolicy(agent, 5, VALID_RECIPIENT, 'api', undefined);
+      // The hour may roll over between the two calls; only assert when it did not.
+      if (inside.violation !== 'time_restriction') expect(inside.approved).toBe(true);
+      agent.policy.timeRestrictions = window((tokyoHour + 2) % 24, (tokyoHour + 4) % 24);
+      expect(checkPolicy(agent, 5, VALID_RECIPIENT, 'api').violation).toBe('time_restriction');
+    });
+
+    it('fails closed on an unknown timezone', () => {
+      const agent = createTestAgent();
+      agent.policy.timeRestrictions = { enabled: true, allowedHoursStart: 0, allowedHoursEnd: 24, timezone: 'Not/AZone' };
+      expect(checkPolicy(agent, 5, VALID_RECIPIENT, 'api').approved).toBe(false);
     });
   });
 

@@ -24,6 +24,20 @@ function listIncludes(list: readonly string[], target: string): boolean {
 
 const hasOwn = Object.prototype.hasOwnProperty;
 
+// Hour of day (0-23) in the policy's timezone; NaN for an unknown zone so the check fails closed.
+function currentHourIn(timezone: string): number {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone: timezone,
+    }).formatToParts(new Date());
+    return Number(parts.find(p => p.type === 'hour')?.value);
+  } catch {
+    return NaN;
+  }
+}
+
 export function checkPolicy(
   agent: Agent,
   amount: number,
@@ -94,7 +108,7 @@ export function checkPolicy(
   if (agent.spent + amount > agent.budget) {
     return {
       approved: false,
-      violation: 'daily_cap_exceeded',
+      violation: 'budget_exceeded',
       message: `Transaction would exceed total budget. Remaining: $${(agent.budget - agent.spent).toFixed(2)}.`,
       details,
     };
@@ -135,7 +149,7 @@ export function checkPolicy(
 
   // Check 8: Time restrictions (Date only allocated when enabled and no hour injected)
   if (policy.timeRestrictions.enabled) {
-    const hour = nowHour ?? new Date().getHours();
+    const hour = nowHour ?? currentHourIn(policy.timeRestrictions.timezone);
     const start = policy.timeRestrictions.allowedHoursStart;
     const end = policy.timeRestrictions.allowedHoursEnd;
 

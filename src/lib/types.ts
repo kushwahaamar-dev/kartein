@@ -3,6 +3,7 @@ export type TransactionStatus = 'approved' | 'blocked' | 'pending' | 'frozen';
 export type PolicyViolation =
   | 'max_per_transaction'
   | 'daily_cap_exceeded'
+  | 'budget_exceeded'
   | 'unauthorized_recipient'
   | 'time_restriction'
   | 'agent_frozen'

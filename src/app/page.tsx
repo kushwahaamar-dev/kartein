@@ -119,21 +119,21 @@ export default function LandingPage() {
             variants={fadeUp}
             className="mt-10 flex flex-col items-center gap-3 sm:flex-row"
           >
-            <Link href="/dashboard">
-              <button className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-950 px-6 text-sm font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px">
-                Get Started
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <Link
+              href="/dashboard"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-950 px-6 text-sm font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px"
+            >
+              Get Started
+              <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="https://github.com/kushwahaamar-dev/kartein"
               target="_blank"
               rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-zinc-950 ring-1 ring-zinc-950/10 transition-all duration-150 hover:bg-zinc-50 active:translate-y-px"
             >
-              <button className="inline-flex h-11 items-center gap-2 rounded-lg bg-white px-6 text-sm font-medium text-zinc-950 ring-1 ring-zinc-950/10 transition-all duration-150 hover:bg-zinc-50 active:translate-y-px">
-                View on GitHub
-                <ExternalLink className="h-3.5 w-3.5" />
-              </button>
+              View on GitHub
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </motion.div>
 
@@ -392,11 +392,12 @@ export default function LandingPage() {
             Deploy AI agents with programmable spending boundaries. Multi-chain policy engine. Solana devnet + Base mainnet via Locus.
           </p>
           <div className="mt-8">
-            <Link href="/dashboard">
-              <button className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-950 px-8 text-sm font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px">
-                Launch Dashboard
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <Link
+              href="/dashboard"
+              className="inline-flex h-11 items-center gap-2 rounded-lg bg-zinc-950 px-8 text-sm font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px"
+            >
+              Launch Dashboard
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <p className="mt-6 font-[family-name:var(--font-mono)] text-xs tabular-nums text-zinc-400">

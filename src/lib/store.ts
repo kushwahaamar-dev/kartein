@@ -17,15 +17,6 @@ export const DEMO_RECIPIENTS = [
 ] as const;
 
 const DEMO_CATEGORIES = ['compute', 'api', 'data', 'services', 'infrastructure', 'suspicious'];
-const BASE58_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz123456789';
-
-function randomBase58Signature(): string {
-  let out = '';
-  for (let i = 0; i < 88; i++) {
-    out += BASE58_ALPHABET[Math.floor(Math.random() * 58)];
-  }
-  return out;
-}
 
 function createDemoAgents(): Agent[] {
   const today = new Date().toISOString().slice(0, 10);
@@ -280,6 +271,15 @@ export const useStore = create<StoreState>((set, get) => ({
   },
 
   submitTransaction: (agentId, amount, recipient, category, options = {}) => {
+    const today = new Date().toISOString().slice(0, 10);
+    set(state => ({
+      agents: state.agents.map(a =>
+        a.id === agentId && a.lastResetDate !== today
+          ? { ...a, dailySpent: 0, lastResetDate: today }
+          : a
+      ),
+    }));
+
     const agent = get().agents.find(a => a.id === agentId);
     if (!agent) return null;
 
@@ -296,7 +296,6 @@ export const useStore = create<StoreState>((set, get) => ({
       violation: result.violation,
       violationMessage: result.approved ? undefined : result.message,
       timestamp: new Date().toISOString(),
-      txSignature: result.approved ? randomBase58Signature() : undefined,
       x402RequestId: uuidv4(),
       metadata: result.approved
         ? { onChain: undefined, ...options.metadata }
@@ -407,9 +406,10 @@ export const useStore = create<StoreState>((set, get) => ({
   startGuidedDemo: () => {
     const state = get();
     if (state.demoRunning) state.stopDemo();
+    state.stopGuidedDemo();
     state.resetAll();
-    set({ guidedDemoRunning: true, guidedDemoStep: 0, guidedDemoNarration: '' });
-    setTimeout(() => get().executeGuidedStep(0), 500);
+    const timeoutId = setTimeout(() => get().executeGuidedStep(0), 500);
+    set({ guidedDemoRunning: true, guidedDemoStep: 0, guidedDemoNarration: '', guidedDemoTimeoutId: timeoutId });
   },
 
   stopGuidedDemo: () => {
@@ -449,9 +449,10 @@ export const useStore = create<StoreState>((set, get) => ({
       }, GUIDED_DEMO_SCRIPT[nextIndex].delayMs);
       set({ guidedDemoTimeoutId: timeoutId });
     } else {
-      setTimeout(() => {
-        set({ guidedDemoRunning: false, guidedDemoNarration: 'Demo complete — all 8 policy checks demonstrated.' });
+      const timeoutId = setTimeout(() => {
+        set({ guidedDemoRunning: false, guidedDemoNarration: 'Demo complete — all 8 policy checks demonstrated.', guidedDemoTimeoutId: null });
       }, 2000);
+      set({ guidedDemoTimeoutId: timeoutId });
     }
   },
 }));

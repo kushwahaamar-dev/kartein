@@ -5,11 +5,12 @@
  * Usage:
  *   node scripts/submit.mjs register --name "Your Name" --email "you@email.com"
  *   node scripts/submit.mjs submit --key "sk-synth-..." --wallet "0x..."
- *   node scripts/submit.mjs verify-email --key "sk-synth-..." --code "123456"
+ *   node scripts/submit.mjs send-otp --pending "pending_id"
+ *   node scripts/submit.mjs confirm-otp --pending "pending_id" --code "123456"
  *
  * Full flow:
  *   1. Register → get pendingId
- *   2. Verify email → get API key
+ *   2. send-otp, then confirm-otp with the emailed code
  *   3. Submit project → create draft
  *   4. Transfer to self-custody
  *   5. Publish

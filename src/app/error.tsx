@@ -10,7 +10,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    void error;
+    console.error(error);
   }, [error]);
 
   return (
