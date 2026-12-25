@@ -114,7 +114,6 @@ def main() -> int:
     print("=== Kartein Z3 Formal Verification (Hardened policy-engine.ts) ===")
     all_ok = True
 
-    # I1: Fail-closed on non-positive amounts
     s = Solver()
     v = make_vars("i1_")
     s.add(v[1] <= 0, policy_approved(*v))
@@ -126,13 +125,11 @@ def main() -> int:
     s.add(v[0] != STATUS_ACTIVE, policy_approved(*v))
     all_ok &= prove("I2: Non-active agents (frozen/paused) are always rejected", s)
 
-    # I3: Denylist overrides allowlist
     s = Solver()
     v = make_vars("i3_")
     s.add(v[9] == True, v[8] == True, v[7] == True, policy_approved(*v))
     all_ok &= prove("I3: Denylist strictly overrides allowlist", s)
 
-    # I4: Non-empty allowlist rejects non-whitelisted recipients
     s = Solver()
     v = make_vars("i4_")
     s.add(v[7] == True, v[8] == False, policy_approved(*v))

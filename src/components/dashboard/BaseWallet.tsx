@@ -62,7 +62,6 @@ export function BaseWallet() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Not connected — show connect prompt
   if (!connected) {
     return (
       <Card className="border-zinc-200 shadow-none">
@@ -115,7 +114,6 @@ export function BaseWallet() {
     );
   }
 
-  // Connected — show wallet info
   return (
     <Card className="border-zinc-200 shadow-none">
       <CardHeader className="pb-3">
@@ -130,7 +128,6 @@ export function BaseWallet() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Address */}
         {address && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -152,7 +149,6 @@ export function BaseWallet() {
           </div>
         )}
 
-        {/* Balance */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-zinc-500 uppercase tracking-wider">USDC Balance</p>
@@ -177,7 +173,6 @@ export function BaseWallet() {
           </Button>
         </div>
 
-        {/* Send button (disabled in demo) */}
         <Button
           disabled
           className="w-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
@@ -187,7 +182,6 @@ export function BaseWallet() {
           Send USDC
         </Button>
 
-        {/* Error */}
         {error && (
           <p className="text-xs text-red-500">{error}</p>
         )}

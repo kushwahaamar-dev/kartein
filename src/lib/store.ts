@@ -148,22 +148,18 @@ interface SubmitTxOptions {
 }
 
 interface StoreState {
-  // Data
   agents: Agent[];
   transactions: Transaction[];
 
-  // Demo state
   demoRunning: boolean;
   demoSpeed: number;
   demoIntervalId: ReturnType<typeof setInterval> | null;
 
-  // Guided demo state
   guidedDemoRunning: boolean;
   guidedDemoStep: number;
   guidedDemoNarration: string;
   guidedDemoTimeoutId: ReturnType<typeof setTimeout> | null;
 
-  // Actions
   getStats: () => VaultStats;
   freezeAgent: (agentId: string) => void;
   unfreezeAgent: (agentId: string) => void;

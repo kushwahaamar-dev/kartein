@@ -93,7 +93,6 @@ async function confirmOtp(pendingId, code) {
   if (!data) return;
   console.log('  Email verified!');
 
-  // Complete registration
   console.log('  Completing registration...');
   const result = await api('/register/complete', {
     method: 'POST',
@@ -115,7 +114,6 @@ async function confirmOtp(pendingId, code) {
 
 // ── Step 3: Submit project ──
 async function submit(key, walletAddress) {
-  // Get tracks
   console.log('  Fetching available tracks...');
   const catalog = await api('/catalog?page=1&limit=50');
   if (!catalog) return;
@@ -123,7 +121,6 @@ async function submit(key, walletAddress) {
   const tracks = catalog.tracks || catalog.data || catalog;
   console.log(`  Found ${Array.isArray(tracks) ? tracks.length : '?'} tracks`);
 
-  // Find relevant track UUIDs
   const trackUUIDs = [];
   if (Array.isArray(tracks)) {
     for (const track of tracks) {
@@ -146,7 +143,6 @@ async function submit(key, walletAddress) {
     return;
   }
 
-  // Get team UUID
   console.log('  Getting team info...');
   // We need to find the team UUID — try the teams endpoint
   let teamUUID = null;
@@ -169,7 +165,6 @@ async function submit(key, walletAddress) {
 
   console.log(`  Team UUID: ${teamUUID}`);
 
-  // Create project
   console.log('\n  Creating project draft...');
   const project = await authApi('/projects', key, {
     method: 'POST',
@@ -208,7 +203,6 @@ async function submit(key, walletAddress) {
   console.log(`  Project UUID: ${project.uuid}`);
   console.log(`  Status: draft`);
 
-  // Transfer to self-custody
   if (walletAddress) {
     console.log(`\n  Transferring agent identity to ${walletAddress}...`);
 
@@ -235,7 +229,6 @@ async function submit(key, walletAddress) {
       }
     }
 
-    // Publish
     console.log('\n  Publishing project...');
     const published = await authApi(`/projects/${project.uuid}/publish`, key, {
       method: 'POST',
@@ -258,7 +251,6 @@ async function submit(key, walletAddress) {
 
 // ── Step 4: Publish (separate command) ──
 async function publish(key, projectUUID, walletAddress) {
-  // Transfer first
   console.log(`\n  Transferring to ${walletAddress}...`);
   const init = await authApi('/participants/me/transfer/init', key, {
     method: 'POST',

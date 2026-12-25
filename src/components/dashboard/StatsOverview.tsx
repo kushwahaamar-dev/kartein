@@ -23,7 +23,6 @@ export function StatsOverview() {
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {/* TOTAL SPENT */}
       <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
         <div className="p-5">
           <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -48,7 +47,6 @@ export function StatsOverview() {
         </div>
       </div>
 
-      {/* AGENTS */}
       <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
         <div className="p-5">
           <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -68,7 +66,6 @@ export function StatsOverview() {
         </div>
       </div>
 
-      {/* TRANSACTIONS */}
       <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
         <div className="p-5">
           <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -88,7 +85,6 @@ export function StatsOverview() {
         </div>
       </div>
 
-      {/* APPROVAL RATE */}
       <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
         <div className="p-5">
           <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">

@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { checkPolicy } from '../policy-engine';
 import type { Agent } from '../types';
 
-// Helper to create a test agent with sensible defaults
 function createTestAgent(overrides: Partial<Agent> = {}): Agent {
   return {
     id: 'test-agent',

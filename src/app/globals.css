@@ -97,7 +97,6 @@
   }
 }
 
-/* ── Grain texture overlay ── */
 .grain::before {
   content: '';
   position: fixed;
@@ -110,7 +109,6 @@
   background-size: 256px 256px;
 }
 
-/* ── Scrollbar ── */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -126,7 +124,6 @@
   background: oklch(0.6 0 0);
 }
 
-/* ── Selection ── */
 ::selection {
   background: oklch(0.145 0 0);
   color: oklch(1 0 0);

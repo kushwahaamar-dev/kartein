@@ -42,7 +42,6 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-          {/* Status dot */}
           <div className="mt-1.5 shrink-0">
             <span
               className={`inline-block h-1.5 w-1.5 rounded-full ${
@@ -52,7 +51,6 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
-            {/* Top line: status + agent + amount */}
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`text-[10px] font-medium uppercase tracking-wider ${
@@ -70,7 +68,6 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
               <span className="text-xs text-zinc-400">USDC</span>
             </div>
 
-            {/* Second line: Recipient + Category */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs text-zinc-400">
                 {truncateAddress(tx.recipient)}
@@ -85,7 +82,6 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
               </span>
             </div>
 
-            {/* Violation reason */}
             {!isApproved && tx.violationMessage && (
               <p className="text-xs text-red-500">
                 {tx.violationMessage}
@@ -127,7 +123,6 @@ function TransactionRow({ tx, isFirst }: { tx: Transaction; isFirst: boolean }) 
           </div>
         </div>
 
-        {/* Timestamp */}
         <span className="mt-0.5 shrink-0 text-xs text-zinc-400">
           {relativeTime}
         </span>
@@ -152,7 +147,6 @@ export function TransactionFeed() {
 
   return (
     <div className="overflow-hidden rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <h3 className="text-sm font-medium text-zinc-950">Transactions</h3>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-xs text-zinc-600">

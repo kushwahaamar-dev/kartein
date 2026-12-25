@@ -48,7 +48,6 @@ function stats(samples: number[]) {
 }
 
 function bench(name: string, iterations: number, runs: number, fn: () => number) {
-  // Warmup
   for (let i = 0; i < Math.min(iterations, 2000); i++) fn();
 
   const msPerRun: number[] = [];

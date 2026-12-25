@@ -28,7 +28,6 @@ export function AgentCard({ agent }: AgentCardProps) {
         isFrozen ? 'ring-red-500/20' : 'ring-zinc-950/[0.06]'
       } ${isFrozen ? 'opacity-75' : ''}`}
     >
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <span className="text-sm font-medium text-zinc-950">{agent.name}</span>
         {isFrozen ? (
@@ -43,15 +42,12 @@ export function AgentCard({ agent }: AgentCardProps) {
       </div>
 
       <div className="border-t border-zinc-950/5 px-4 py-3 space-y-3">
-        {/* Description */}
         <p className="text-xs text-zinc-500">{agent.description}</p>
 
-        {/* Wallet */}
         <p className="font-mono text-xs text-zinc-400">
           {truncateAddress(agent.walletAddress)}
         </p>
 
-        {/* Budget bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -71,7 +67,6 @@ export function AgentCard({ agent }: AgentCardProps) {
           </div>
         </div>
 
-        {/* Daily bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -91,12 +86,10 @@ export function AgentCard({ agent }: AgentCardProps) {
           </div>
         </div>
 
-        {/* Stats */}
         <p className="text-xs text-zinc-400">
           {approvedCount} approved &middot; {agent.blockedCount} blocked
         </p>
 
-        {/* Policy summary */}
         <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-zinc-400">Max/tx</span>
@@ -120,7 +113,6 @@ export function AgentCard({ agent }: AgentCardProps) {
           </div>
         </div>
 
-        {/* Action buttons */}
         <div className="flex items-center gap-2 pt-1">
           {isFrozen ? (
             <button

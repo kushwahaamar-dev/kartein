@@ -26,9 +26,7 @@ export function DemoController() {
 
   return (
     <div className="space-y-3">
-      {/* Main controls bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-50 px-5 py-3 ring-1 ring-zinc-950/[0.04]">
-        {/* Left: Label + status */}
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium text-zinc-950">Demo</span>
           <div className="flex items-center gap-1.5">
@@ -43,9 +41,7 @@ export function DemoController() {
           </div>
         </div>
 
-        {/* Center: Buttons */}
         <div className="flex items-center gap-2">
-          {/* Guided demo button */}
           {!isAnyRunning && (
             <button
               onClick={startGuidedDemo}
@@ -56,7 +52,6 @@ export function DemoController() {
             </button>
           )}
 
-          {/* Random demo button */}
           {!isAnyRunning && (
             <button
               onClick={startDemo}
@@ -67,7 +62,6 @@ export function DemoController() {
             </button>
           )}
 
-          {/* Stop button */}
           {isAnyRunning && (
             <button
               onClick={() => { stopDemo(); stopGuidedDemo(); }}
@@ -79,7 +73,6 @@ export function DemoController() {
           )}
         </div>
 
-        {/* Right: Speed selector + Reset */}
         <div className="flex items-center gap-3">
           {!guidedDemoRunning && (
             <div className="flex items-center gap-0.5 rounded-lg p-0.5 ring-1 ring-zinc-950/10">
@@ -109,7 +102,6 @@ export function DemoController() {
         </div>
       </div>
 
-      {/* Narration bar — shows during guided demo */}
       {(guidedDemoRunning || guidedDemoNarration) && (
         <div className="flex items-center gap-3 rounded-xl bg-zinc-950 px-5 py-3 text-white">
           <div className="flex items-center gap-2 min-w-0 flex-1">

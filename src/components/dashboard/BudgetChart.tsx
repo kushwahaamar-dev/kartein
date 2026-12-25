@@ -141,7 +141,6 @@ export function BudgetChart() {
 
   return (
     <div className="overflow-hidden rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
-      {/* Header */}
       <div className="px-4 py-3">
         <h3 className="text-sm font-medium text-zinc-950">Spending</h3>
       </div>

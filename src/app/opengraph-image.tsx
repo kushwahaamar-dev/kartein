@@ -20,7 +20,6 @@ export default async function Image() {
           fontFamily: 'system-ui, sans-serif',
         }}
       >
-        {/* Top border accent */}
         <div
           style={{
             position: 'absolute',
@@ -32,7 +31,6 @@ export default async function Image() {
           }}
         />
 
-        {/* Content */}
         <div
           style={{
             display: 'flex',
@@ -43,7 +41,6 @@ export default async function Image() {
             textAlign: 'center',
           }}
         >
-          {/* Badge */}
           <div
             style={{
               display: 'flex',
@@ -59,7 +56,6 @@ export default async function Image() {
             Built on Solana
           </div>
 
-          {/* Title */}
           <div
             style={{
               fontSize: 64,
@@ -72,7 +68,6 @@ export default async function Image() {
             Kartein
           </div>
 
-          {/* Subtitle */}
           <div
             style={{
               fontSize: 28,
@@ -85,7 +80,6 @@ export default async function Image() {
             autonomous AI agents
           </div>
 
-          {/* Stats row */}
           <div
             style={{
               display: 'flex',
@@ -103,7 +97,6 @@ export default async function Image() {
           </div>
         </div>
 
-        {/* Bottom */}
         <div
           style={{
             position: 'absolute',

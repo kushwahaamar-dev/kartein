@@ -17,7 +17,6 @@ const EXAMPLE_COMMANDS = [
 function parseCommand(input: string): { amount: number; recipientIndex: number; category: string } | null {
   const lower = input.toLowerCase();
 
-  // Extract amount
   const amountMatch = lower.match(/\$?([\d.]+)/);
   const amount = amountMatch ? parseFloat(amountMatch[1]) : null;
   if (!amount || amount <= 0) return null;
@@ -31,7 +30,6 @@ function parseCommand(input: string): { amount: number; recipientIndex: number; 
   else if (lower.includes('replicate') || lower.includes('model') || lower.includes('inference')) recipientIndex = 4;
   else if (lower.includes('unknown') || lower.includes('random') || lower.includes('suspicious')) recipientIndex = 5;
 
-  // Map category
   let category = 'api';
   if (lower.includes('compute') || lower.includes('gpu') || lower.includes('server') || lower.includes('infrastructure')) category = 'compute';
   else if (lower.includes('data') || lower.includes('database') || lower.includes('vector') || lower.includes('storage')) category = 'data';
@@ -80,7 +78,6 @@ export function AgentChat() {
 
       const parsed = parseCommand(commandText);
       if (!parsed) {
-        // Show a parse-error result
         const errorResult: ChatResult = {
           input: commandText,
           agentName: selectedAgent.name,
@@ -150,7 +147,6 @@ export function AgentChat() {
 
   return (
     <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
-      {/* Header */}
       <div className="flex items-center gap-2 border-b border-zinc-100 px-5 py-3">
         <Terminal className="h-4 w-4 text-zinc-400" />
         <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
@@ -161,9 +157,7 @@ export function AgentChat() {
         </span>
       </div>
 
-      {/* Body */}
       <div className="px-5 py-4 space-y-4">
-        {/* Agent selector */}
         <div className="relative">
           <button
             type="button"
@@ -220,7 +214,6 @@ export function AgentChat() {
           )}
         </div>
 
-        {/* Input form */}
         <form onSubmit={handleSubmit} className="flex gap-2">
           <input
             type="text"
@@ -244,7 +237,6 @@ export function AgentChat() {
           </button>
         </form>
 
-        {/* Suggestion chips */}
         <div className="flex flex-wrap gap-1.5">
           {EXAMPLE_COMMANDS.map((ex) => (
             <button
@@ -259,7 +251,6 @@ export function AgentChat() {
           ))}
         </div>
 
-        {/* Results area */}
         {results.length > 0 && (
           <div className="space-y-3 border-t border-zinc-100 pt-4">
             {results.map((r, i) => (
@@ -271,13 +262,11 @@ export function AgentChat() {
                     : 'bg-red-50/50 ring-red-500/20'
                 }`}
               >
-                {/* Command echo */}
                 <div className="mb-2 flex items-start gap-2">
                   <span className="shrink-0 font-mono text-[10px] text-zinc-400 mt-0.5">&gt;</span>
                   <span className="text-sm text-zinc-600">{r.input}</span>
                 </div>
 
-                {/* Result badge + message */}
                 <div className="flex items-start gap-2 mb-3">
                   {r.result.approved ? (
                     <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500 px-2 py-0.5 text-[11px] font-semibold text-white">
@@ -293,7 +282,6 @@ export function AgentChat() {
                   <span className="text-xs text-zinc-600 leading-relaxed">{r.result.message}</span>
                 </div>
 
-                {/* Detail grid */}
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4">
                   <Detail label="Agent" value={r.agentName} />
                   <Detail label="Amount" value={`$${r.amount.toFixed(2)}`} />
@@ -301,7 +289,6 @@ export function AgentChat() {
                   <Detail label="Category" value={r.category} />
                 </div>
 
-                {/* Policy details */}
                 <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-zinc-200/60 pt-2 sm:grid-cols-4">
                   <Detail
                     label="Max/TX"
@@ -323,7 +310,6 @@ export function AgentChat() {
                   />
                 </div>
 
-                {/* Violation type badge */}
                 {r.result.violation && (
                   <div className="mt-2">
                     <span className="inline-flex items-center gap-1 rounded-md bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">

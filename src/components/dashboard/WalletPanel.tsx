@@ -88,7 +88,6 @@ export function WalletPanel() {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Address */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <code className="font-mono text-xs text-zinc-600">
@@ -108,7 +107,6 @@ export function WalletPanel() {
           </div>
         </div>
 
-        {/* Balance */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-zinc-500 uppercase tracking-wider">Balance</p>
@@ -133,7 +131,6 @@ export function WalletPanel() {
           </Button>
         </div>
 
-        {/* Airdrop button */}
         <Button
           onClick={handleAirdrop}
           disabled={airdropping}
@@ -150,12 +147,10 @@ export function WalletPanel() {
           )}
         </Button>
 
-        {/* Error */}
         {error && (
           <p className="text-xs text-red-500">{error}</p>
         )}
 
-        {/* Last tx */}
         {lastTx && (
           <div className="flex items-center gap-1.5 text-[11px]">
             <span className="text-zinc-400">Last tx:</span>

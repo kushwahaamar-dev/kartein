@@ -12,7 +12,6 @@ import {
 } from '@solana/web3.js';
 export { truncateAddress } from './utils';
 
-// Devnet connection
 const DEVNET_URL = clusterApiUrl('devnet');
 
 export function getConnection(): Connection {
@@ -43,7 +42,6 @@ export function getOrCreateKeypair(): Keypair {
   return keypair;
 }
 
-// SOL operations
 export async function requestAirdrop(publicKey: PublicKey, solAmount: number = 1): Promise<string> {
   const connection = getConnection();
   const lamports = Math.min(solAmount, 2) * LAMPORTS_PER_SOL;
@@ -83,7 +81,6 @@ export async function transferSol(
   return signature;
 }
 
-// Explorer URLs
 export function getExplorerAddressUrl(address: string): string {
   return `https://explorer.solana.com/address/${address}?cluster=devnet`;
 }

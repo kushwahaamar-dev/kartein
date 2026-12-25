@@ -6,10 +6,6 @@ import { Header } from '@/components/layout/Header';
 import { KarteinLogo } from '@/components/KarteinLogo';
 import { motion } from 'framer-motion';
 
-/* ─────────────────────────────────────────────────────────────
-   ANIMATION VARIANTS
-   ───────────────────────────────────────────────────────────── */
-
 const ease = [0.25, 0.46, 0.45, 0.94] as const;
 
 const fadeUp = {
@@ -29,10 +25,6 @@ const sectionReveal = {
     transition: { duration: 0.7, ease },
   },
 };
-
-/* ─────────────────────────────────────────────────────────────
-   MOCK DATA
-   ───────────────────────────────────────────────────────────── */
 
 const STATS = [
   { label: 'Total Spent', value: '$47.50', sub: '/ $625 budget' },
@@ -82,21 +74,13 @@ const LAYERS = [
   },
 ] as const;
 
-/* ─────────────────────────────────────────────────────────────
-   PAGE
-   ───────────────────────────────────────────────────────────── */
-
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-zinc-950">
       <Header />
 
-      {/* ══════════════════════════════════════════════════════
-          HERO
-          ══════════════════════════════════════════════════════ */}
       <section className="relative flex min-h-[calc(100svh-56px)] flex-col items-center justify-center px-4 py-32 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center text-center">
-          {/* Dateline */}
           <motion.p
             initial="hidden"
             animate="visible"
@@ -107,7 +91,6 @@ export default function LandingPage() {
             Built for Synthesis&ensp;&middot;&ensp;Ethereum&ensp;&middot;&ensp;Base&ensp;&middot;&ensp;Solana
           </motion.p>
 
-          {/* Headline */}
           <motion.h1
             initial="hidden"
             animate="visible"
@@ -129,7 +112,6 @@ export default function LandingPage() {
             Kartein is the programmable trust layer between AI agents and the Solana blockchain. Every payment is validated, every violation is blocked, every action is auditable.
           </motion.p>
 
-          {/* Buttons */}
           <motion.div
             initial="hidden"
             animate="visible"
@@ -174,9 +156,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════════
-          LIVE DEMO PREVIEW
-          ══════════════════════════════════════════════════════ */}
       <motion.section
         initial="hidden"
         whileInView="visible"
@@ -293,9 +272,6 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
-      {/* ══════════════════════════════════════════════════════
-          HOW IT WORKS
-          ══════════════════════════════════════════════════════ */}
       <motion.section
         initial="hidden"
         whileInView="visible"
@@ -364,9 +340,6 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
-      {/* ══════════════════════════════════════════════════════
-          ARCHITECTURE — FIVE LAYERS
-          ══════════════════════════════════════════════════════ */}
       <motion.section
         initial="hidden"
         whileInView="visible"
@@ -404,9 +377,6 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
-      {/* ══════════════════════════════════════════════════════
-          CTA
-          ══════════════════════════════════════════════════════ */}
       <motion.section
         initial="hidden"
         whileInView="visible"
@@ -435,12 +405,8 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
-      {/* ══════════════════════════════════════════════════════
-          FOOTER
-          ══════════════════════════════════════════════════════ */}
       <footer className="border-t border-zinc-950/5">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-4 px-4 py-8 sm:flex-row sm:justify-between sm:gap-0 lg:px-8">
-          {/* Logo */}
           <Link
             href="/"
             className="flex items-center gap-2 transition-opacity duration-150 hover:opacity-70"
@@ -451,7 +417,6 @@ export default function LandingPage() {
             </span>
           </Link>
 
-          {/* Links */}
           <nav className="flex items-center gap-6">
             <Link
               href="/dashboard"
@@ -485,7 +450,6 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          {/* Copyright */}
           <p className="text-[13px] text-zinc-400">
             Synthesis 2026
           </p>

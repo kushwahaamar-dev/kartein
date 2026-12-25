@@ -14,7 +14,6 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-zinc-950/5 bg-white/80 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between px-4 lg:px-8">
-        {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-70">
           <KarteinLogo size={22} />
           <span className="text-[15px] font-semibold tracking-[-0.01em] text-zinc-950">
@@ -22,7 +21,6 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex">
           {[
             { href: '/dashboard', label: 'Dashboard' },
@@ -54,7 +52,6 @@ export function Header() {
           )}
         </nav>
 
-        {/* CTA */}
         <div className="hidden md:block">
           <Link href="/dashboard">
             <button className="h-8 rounded-lg bg-zinc-950 px-3.5 text-[13px] font-medium text-white transition-all duration-150 hover:bg-zinc-800 active:translate-y-px active:bg-zinc-700">
@@ -63,7 +60,6 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Mobile toggle */}
         <button
           onClick={() => setOpen(!open)}
           className="flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:text-zinc-950 md:hidden"
@@ -72,7 +68,6 @@ export function Header() {
         </button>
       </div>
 
-      {/* Mobile menu */}
       {open && (
         <div className="border-t border-zinc-950/5 bg-white p-4 md:hidden">
           <nav className="flex flex-col gap-1">

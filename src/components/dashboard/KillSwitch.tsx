@@ -29,7 +29,6 @@ export function KillSwitch() {
   return (
     <div className="rounded-xl bg-white ring-1 ring-zinc-950/[0.06]">
       <div className="p-5">
-        {/* Status dots */}
         <div className="mb-4 flex items-center justify-center gap-4 text-xs">
           <div className="flex items-center gap-1.5">
             <span
@@ -68,7 +67,6 @@ export function KillSwitch() {
           </button>
         )}
 
-        {/* Confirmation Dialog */}
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="bg-white sm:max-w-md">
             <DialogHeader>
